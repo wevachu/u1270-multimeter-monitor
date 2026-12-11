@@ -1,5 +1,10 @@
 # 安捷伦 / 是德 U1270 系列万用表上位机软件
 
+[![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=blue)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![Stars](https://img.shields.io/github/stars/wevachu/u1270-multimeter-monitor?color=yellow)](https://github.com/wevachu/u1270-multimeter-monitor/stargazers)
+[![CI](https://github.com/wevachu/u1270-multimeter-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/wevachu/u1270-multimeter-monitor/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 > 一个开源、轻量的数据采集上位机，支持 **Agilent / Keysight U1272A、U1273A** 手持万用表（IR-USB 红外接口）。
 > 自动识别档位与量程，实时曲线、统计、CSV 记录、Excel 导出，并按 ISO 3864 安全色做电压/温度分级提示。
 

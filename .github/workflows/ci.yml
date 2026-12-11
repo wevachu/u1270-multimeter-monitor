@@ -1,0 +1,32 @@
+# 用法：把本文件复制到 .github/workflows/ci.yml 即可启用 GitHub Actions。
+# （通过网页或带 workflow 权限的令牌提交，命令行令牌默认没有该权限）
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Syntax check
+        run: python -m py_compile src/U1270_Monitor.py
+
+      - name: Lint (ruff)
+        run: ruff check src --output-format=github || true
