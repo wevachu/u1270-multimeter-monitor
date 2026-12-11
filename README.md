@@ -14,15 +14,15 @@
 
 ## English
 
-**Agilent / Keysight U1270 Series Multimeter PC Monitor** — a small, open-source data logger for the
-Agilent/Keysight **U1272A / U1273A** handheld DMMs over the IR-USB (U1173A) cable.
+**Agilent / Keysight U1270 Series Multimeter PC Monitor** — a lightweight, open-source data logger for
+Agilent / Keysight **U1272A** and **U1273A** handheld digital multimeters (DMMs) over the U1173A IR-USB cable.
 
-- **Auto function detection** — polls `CONF?` and follows the rotary switch (function, range, unit)
-- **Live reading & trend chart** — auto unit scaling (pF…mF, µV…kV, mΩ…MΩ)
-- **Safety colouring** per **ISO 3864-4 / IEC 60073** — voltage 4 levels (48/100/600 V),
-  temperature burn thresholds (45/60/70 °C), continuity / resistance / diode states
-- **Logging** — CSV with millisecond timestamps, Excel export with chart
-- **Extras** — light/dark theme, significant-digit control, serial auto-negotiation, reverse-bias tag
+- **Auto function detection** — polls `CONF?` and follows the rotary switch (function, range, and unit)
+- **Live readings & trend chart** — automatic unit scaling (`pF`–`mF`, `µV`–`kV`, `mΩ`–`MΩ`)
+- **Safety colour coding** per **ISO 3864-4 / IEC 60073** — 4 voltage levels (48 / 100 / 600 V),
+  temperature burn thresholds (45 / 60 / 70 °C), and continuity, resistance, and diode states
+- **Data logging** — CSV with millisecond timestamps and Excel export with trend chart
+- **Extras** — light/dark theme, significant-digit control, automatic serial-port negotiation, and reverse-bias indicator
 
 **Requirements**: Windows 10/11, Python 3.9+, `pyserial`, `openpyxl`.
 ```bash
@@ -30,8 +30,8 @@ pip install -r requirements.txt
 python src/U1270_Monitor.py
 ```
 
-**Hardware note**: the U1173A cable uses a Prolific PL2303 chip. Old **PL2303HXA** chips require
-driver **3.3.2.102** — newer drivers intentionally refuse them (see [docs/driver.md](docs/driver.md)).
+**Hardware note**: The U1173A cable uses a Prolific PL2303 chip. Older **PL2303HXA** chips require
+driver **3.3.2.102**, as newer drivers intentionally reject them (see [docs/driver.md](docs/driver.md)).
 
 Pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under MIT.
 
