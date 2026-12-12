@@ -40,6 +40,10 @@ See [docs/compatibility.md](docs/compatibility.md) for the full matrix and how t
 
 ## Screenshots
 
+**Light / dark theme switching**
+
+![Theme switching](docs/demo.gif)
+
 ![UI](docs/screenshot.png)
 
 ![ISO 3864 palette](docs/safety-colors.png)

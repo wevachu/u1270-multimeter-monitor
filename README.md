@@ -44,6 +44,10 @@
 
 ## 截图
 
+**深色 / 浅色主题切换**
+
+![主题切换](docs/demo.gif)
+
 ![界面](docs/screenshot.png)
 
 ![ISO 3864 安全色](docs/safety-colors.png)
