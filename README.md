@@ -71,10 +71,21 @@ python src/U1270_Monitor.py
 
 ### 打包成 exe（可选）
 
+64 位（x64）：
+
 ```bash
 pip install pyinstaller
 pyinstaller --noconfirm --onefile --windowed --name U1270_Monitor src/U1270_Monitor.py
 ```
+
+32 位（x86，适用于老工控机）：使用 32 位 Python（建议 3.8-3.11）构建，依赖均为纯 Python 或有 32 位 wheel。使用 `--onedir`（不要用 `--onefile`，onefile 在部分机器上可能报 `Could not create temporary directory`）。
+
+```bat
+py -3.11-32 -m pip install -r requirements.txt pyinstaller
+py -3.11-32 -m PyInstaller --noconfirm --clean --onedir --windowed --name U1270_Monitor_x86 src\U1270_Monitor.py
+```
+
+也可直接运行仓库自带的 `build-x86.bat`。产物目录为 `dist\U1270_Monitor_x86\`，发布时建议打包为 `U1270-Monitor-vX.Y.Z-win32.zip`。
 
 ## 🔌 硬件与驱动
 
