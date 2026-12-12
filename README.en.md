@@ -88,6 +88,9 @@ pyinstaller --noconfirm --onedir --windowed --name U1270_Monitor src/U1270_Monit
 If Device Manager shows "PL2303HXA discontinued" with no COM port, see
 [docs/driver.md](docs/driver.md).
 
+Download links, SHA-256 hashes and caveats for the companion software
+(Keysight Logger, driver, firmware updater) are in [docs/resources.md](docs/resources.md).
+
 ## Usage
 
 1. Plug in the IR cable, power on the meter, align the IR window (~1 cm)

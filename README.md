@@ -90,6 +90,9 @@ pyinstaller --noconfirm --onedir --windowed --name U1270_Monitor src/U1270_Monit
 若设备管理器显示「PL2303HXA自2012已停产，请联系供货商」且没有 COM 口，
 请按 [docs/driver.md](docs/driver.md) 降级驱动。
 
+配套软件（官方 Logger、驱动、固件更新器）的下载地址、SHA-256 与注意事项见
+[docs/resources.md](docs/resources.md)。
+
 ## 使用说明
 
 1. 插好红外线、打开万用表、红外窗口对准线夹（约 1 cm）
