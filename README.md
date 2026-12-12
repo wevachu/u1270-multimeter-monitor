@@ -151,7 +151,9 @@ docs/                  截图、驱动说明、兼容性矩阵
 - 补充截图到 `docs/`
 - 帮忙校对英文文档
 
-**写代码**：见 [CONTRIBUTING.md](CONTRIBUTING.md)，里面有 PR 自检清单和维护者审核清单。
+**写代码**：先跑一遍 `check.bat`（Windows）或 `./check.sh`（Linux/macOS），
+它会跑语法检查 + 114 个单元测试 + ruff，与 CI 内容一致。
+详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 适合上手的 Issue：[`good first issue`](https://github.com/wevachu/u1270-multimeter-monitor/labels/good%20first%20issue)
 
