@@ -67,6 +67,8 @@ python src/U1270_Monitor.py
 
 ### 方式三：自行打包
 
+完整说明见 [docs/build.md](docs/build.md)（含 **32 位** 版本的构建方法）。
+
 ```bash
 pip install pyinstaller
 pyinstaller --noconfirm --onedir --windowed --name U1270_Monitor src/U1270_Monitor.py

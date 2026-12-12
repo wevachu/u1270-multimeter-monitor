@@ -64,6 +64,8 @@ python src/U1270_Monitor.py
 
 ### Option 3 — build your own
 
+See [docs/build.md](docs/build.md) (includes the **32-bit** build).
+
 ```bash
 pip install pyinstaller
 pyinstaller --noconfirm --onedir --windowed --name U1270_Monitor src/U1270_Monitor.py
