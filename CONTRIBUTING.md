@@ -10,6 +10,12 @@
 - 🌍 **翻译**：目前只有中文界面，欢迎英文/繁体
 - 📷 **截图**：不同档位的界面截图对文档很有帮助
 
+## 快速上手
+
+- 型号兼容性：见 [docs/compatibility.md](docs/compatibility.md)，测完请在 Issue #10 反馈
+- 英文文档：`README.en.md`
+- 协议说明：`README.md` 的「技术细节」一节
+
 ## 开发约定
 
 - 单文件为主（`src/U1270_Monitor.py`），不引入重型依赖
