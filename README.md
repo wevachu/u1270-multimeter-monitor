@@ -121,6 +121,15 @@ U1273A（固件 V01.95）支持的命令非常有限，以下均为实测结果�
 
 觉得有用的话，点个 ⭐ 就是最大的支持。
 
+## 🙏 贡献者 / Contributors
+
+感谢以下朋友帮助完善这个项目：
+
+| 贡献者 | 内容 |
+|---|---|
+| [@Divyanshgupta2580](https://github.com/Divyanshgupta2580) | 英文 README 校对（PR #5） |
+| [@flaviomartil](https://github.com/flaviomartil) | 拆分 `safety_level` 到 `core.py`，补充 114 个单元测试（PR #6） |
+
 ## 📄 许可证
 
 [MIT](LICENSE)

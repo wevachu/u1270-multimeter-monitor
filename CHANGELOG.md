@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.3.0
+
+- 重构：`safety_level` / `safety_color` 拆分到 `src/core.py`（纯函数）
+- 新增 114 个单元测试（`tests/test_safety_level.py`），CI 中执行 `pytest`
+- 「关于」窗口新增**特别贡献**致谢：Flávio Martil、Divyansh Gupta
+- README 新增 Contributors 一节
+
 ## v1.2.2
 
 - 软件更名为「安捷伦 / 是德 U1270 系列万用表上位机软件 · 数据采集」

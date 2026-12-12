@@ -13,7 +13,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 U1270 系列万用表上位机软件"
 APP_SUB = "数据采集"
-APP_VERSION = "1.2.2"
+APP_VERSION = "1.3.0"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -490,8 +490,18 @@ class MeterApp:
                  font=(FONT, 9)).pack(anchor="w", padx=pad)
         link = tk.Label(w, text=f"网站：{APP_SITE}", bg=C["card"], fg=C["accent"],
                         font=(FONT, 9, "underline"), cursor="hand2")
-        link.pack(anchor="w", padx=pad, pady=(0, 14))
+        link.pack(anchor="w", padx=pad, pady=(0, 10))
         link.bind("<Button-1>", lambda e: self._open_site())
+
+        tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(4, 8))
+        tk.Label(w, text="特别贡献 / Special Thanks", bg=C["card"], fg=C["text"],
+                 font=(FONT, 9, "bold")).pack(anchor="w", padx=pad)
+        for name, handle in [("Flávio Martil", "@flaviomartil"),
+                             ("Divyansh Gupta", "@Divyanshgupta2580")]:
+            tk.Label(w, text=f"{name}  ({handle})", bg=C["card"], fg=C["muted"],
+                     font=(FONT, 9)).pack(anchor="w", padx=pad)
+        tk.Label(w, text="感谢他们帮助完善了这个项目 ❤", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 8)).pack(anchor="w", padx=pad, pady=(2, 12))
 
         self._btn(w, "关闭", w.destroy, "primary").pack(anchor="e", padx=pad, pady=(0, pad))
 

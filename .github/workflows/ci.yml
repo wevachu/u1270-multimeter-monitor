@@ -28,5 +28,10 @@ jobs:
       - name: Syntax check
         run: python -m py_compile src/U1270_Monitor.py
 
+      - name: Unit tests
+        run: |
+          pip install pytest
+          pytest tests -q
+
       - name: Lint (ruff)
         run: ruff check src --output-format=github || true
