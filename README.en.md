@@ -2,7 +2,6 @@
 
 [![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=blue)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
 [![Stars](https://img.shields.io/github/stars/wevachu/u1270-multimeter-monitor?color=yellow)](https://github.com/wevachu/u1270-multimeter-monitor/stargazers)
-[![CI](https://github.com/wevachu/u1270-multimeter-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/wevachu/u1270-multimeter-monitor/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 English · [中文](README.md)
@@ -123,7 +122,7 @@ not held by another app (Keysight Meter Logger).
 - [ ] Model compatibility matrix — Issue #10
 - [ ] Full SCPI for firmware 4.02+
 - [ ] Long-run logging with hourly rotation
-- [ ] UI localisation
+- [ ] Enable GitHub Actions (account-level restriction under review; use `check.bat` locally meanwhile)
 
 ## Contributing
 

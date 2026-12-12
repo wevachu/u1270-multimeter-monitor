@@ -2,7 +2,6 @@
 
 [![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=blue)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
 [![Stars](https://img.shields.io/github/stars/wevachu/u1270-multimeter-monitor?color=yellow)](https://github.com/wevachu/u1270-multimeter-monitor/stargazers)
-[![CI](https://github.com/wevachu/u1270-multimeter-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/wevachu/u1270-multimeter-monitor/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
@@ -141,6 +140,7 @@ docs/                  截图、驱动说明、兼容性矩阵
 - [ ] 固件 4.02 完整 SCPI（远程切档、触发）
 - [ ] 长时间记录按小时分段
 - [ ] 多语言界面
+- [ ] 启用 GitHub Actions（账号级限制，已提交社区咨询；本地用 `check.bat` 代替）
 
 ## 参与贡献
 
