@@ -8,7 +8,7 @@
 | 目标 | 命令 | 需要 |
 |---|---|---|
 | 64 位 exe | `build-win64.bat` | 64 位 Python 3.9+ |
-| **32 位 exe** | `build-win32.bat` | **32 位** Python 3.9–3.11 |
+| **32 位 exe** | `build-win32.bat`（或等价的 `build-x86.bat`） | **32 位** Python 3.9–3.11 |
 | Linux | `build-linux.sh` | python3 + python3-tk |
 
 脚本会自动：装依赖 → 跑单元测试 → PyInstaller 打包（onedir）→ 压缩成 zip。
