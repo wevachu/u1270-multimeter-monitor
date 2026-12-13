@@ -118,6 +118,10 @@ Keysight 官方上位机（Handheld Meter Logger）能记录数据，但：
 </tr>
 </table>
 
+**各档位实测**
+
+![各档位](docs/modes.png)
+
 **主题切换**
 
 ![主题切换](docs/demo.gif)
@@ -125,6 +129,10 @@ Keysight 官方上位机（Handheld Meter Logger）能记录数据，但：
 **ISO 3864 安全配色**
 
 ![安全色](docs/safety-colors.png)
+
+**30 秒操作演示**
+
+[▶ 观看视频（demo.mp4，32 秒）](docs/demo.mp4) — 直流电压 → 通断（绿色）→ 温度（黄色预警）
 
 ---
 
@@ -310,6 +318,8 @@ u1270-multimeter-monitor/
 ```
 
 **数据流**：串口线程采样 → 队列 → 主线程更新界面/曲线 → 可选写 CSV。
+
+更详细的线程模型、握手时序、采样循环与状态机见 **[docs/architecture.md](docs/architecture.md)**（含 Mermaid 时序图）。
 
 ---
 

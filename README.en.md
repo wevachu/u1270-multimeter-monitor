@@ -83,9 +83,17 @@ Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 </tr>
 </table>
 
+**Per-mode captures**
+
+![Modes](docs/modes.png)
+
 **Theme switching**
 
 ![Theme switching](docs/demo.gif)
+
+**32-second demo**
+
+[▶ Watch the video (demo.mp4)](docs/demo.mp4) — DCV → continuity (green) → temperature (yellow)
 
 ---
 
@@ -222,6 +230,9 @@ build-*.bat / *.sh      one-command builds
 check.bat / check.sh    local CI equivalent
 NOTICE                  copyright and usage terms
 ```
+
+Threading model, handshake sequence and state machine:
+**[docs/architecture.md](docs/architecture.md)** (Mermaid diagrams).
 
 ---
 
