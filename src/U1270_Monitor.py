@@ -13,7 +13,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 U1270 系列万用表上位机软件"
 APP_SUB = "数据采集"
-APP_VERSION = "1.3.1"
+APP_VERSION = "1.3.2"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -231,10 +231,10 @@ class MeterApp:
         outer = tk.Frame(parent, bg=C["card"], highlightbackground=C["line"],
                          highlightthickness=1)
         inner = tk.Frame(outer, bg=C["card"])
-        inner.pack(fill="both", expand=True, padx=12, pady=8)
+        inner.pack(fill="both", expand=True, padx=10, pady=6)
         if title:
             tk.Label(inner, text=title, bg=C["card"], fg=C["muted"],
-                     font=(FONT, 9)).pack(anchor="w", pady=(0, 6))
+                     font=(FONT, 8)).pack(anchor="w", pady=(0, 4))
         return outer, inner
 
     def _btn(self, parent, text, cmd, kind="ghost", width=None):
@@ -255,13 +255,13 @@ class MeterApp:
     def _build_ui(self):
         r = self.root
         r.title(f"{APP_NAME} · {APP_SUB}")
-        r.geometry("1000x780")
-        r.minsize(940, 760)
+        r.geometry("800x600")
+        r.minsize(800, 600)
         r.configure(bg=C["bg"])
 
         # 顶部工具条
         top = tk.Frame(r, bg=C["bg"])
-        top.pack(fill="x", padx=14, pady=(12, 8))
+        top.pack(fill="x", padx=12, pady=(10, 6))
         tk.Frame(top, bg=C["bg"], width=4).pack(side="left")
 
         tk.Label(top, text="串口", bg=C["bg"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
@@ -289,10 +289,10 @@ class MeterApp:
 
         # 主体
         body = tk.Frame(r, bg=C["bg"])
-        body.pack(fill="both", expand=True, padx=14, pady=(0, 8))
+        body.pack(fill="both", expand=True, padx=12, pady=(0, 6))
 
-        left = tk.Frame(body, bg=C["bg"], width=300)
-        left.pack(side="left", fill="y", padx=(0, 10))
+        left = tk.Frame(body, bg=C["bg"], width=262)
+        left.pack(side="left", fill="y", padx=(0, 8))
         left.pack_propagate(False)
 
         # 功能卡
@@ -303,7 +303,7 @@ class MeterApp:
                                     values=[f"{n}（{u}）" for _, n, u in FUNCS])
         self.func_cb.pack(fill="x")
         row = tk.Frame(f, bg=C["card"])
-        row.pack(fill="x", pady=(8, 0))
+        row.pack(fill="x", pady=(6, 0))
         self.auto_var = tk.BooleanVar(value=True)
         tk.Checkbutton(row, text="自动识别档位", variable=self.auto_var, bg=C["card"],
                        fg=C["muted"], selectcolor=C["card2"], activebackground=C["card"],
@@ -323,15 +323,15 @@ class MeterApp:
 
         # 读数卡
         o2, v = self._card(left)
-        o2.pack(fill="x", pady=10)
-        self.val_canvas = tk.Canvas(v, bg=C["card"], height=70, highlightthickness=0)
+        o2.pack(fill="x", pady=8)
+        self.val_canvas = tk.Canvas(v, bg=C["card"], height=38, highlightthickness=0)
         self.val_canvas.pack(fill="x")
         self.val_canvas.bind("<Configure>", lambda e: self._draw_value())
-        self.unit_lbl = tk.Label(v, text="V", bg=C["card"], fg=C["muted"], font=(FONT, 12))
+        self.unit_lbl = tk.Label(v, text="V", bg=C["card"], fg=C["muted"], font=(FONT, 10))
         self.unit_lbl.pack()
 
         sub = tk.Frame(v, bg=C["card"])
-        sub.pack(fill="x", pady=(8, 0))
+        sub.pack(fill="x", pady=(4, 0))
         tk.Label(sub, text="副显示", bg=C["card"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
         self.sub_var = tk.StringVar(value="平均值")
         ttk.Combobox(sub, textvariable=self.sub_var, width=8, state="readonly",
@@ -340,7 +340,7 @@ class MeterApp:
         self.sub_val.pack(side="right")
 
         digs = tk.Frame(v, bg=C["card"])
-        digs.pack(fill="x", pady=(6, 0))
+        digs.pack(fill="x", pady=(4, 0))
         tk.Label(digs, text="显示位数", bg=C["card"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
         self.digits_var = tk.StringVar(value="自动")
         dcb = ttk.Combobox(digs, textvariable=self.digits_var, width=5, state="readonly",
@@ -349,7 +349,7 @@ class MeterApp:
         dcb.bind("<<ComboboxSelected>>", lambda e: self._refresh_display())
 
         btns = tk.Frame(v, bg=C["card"])
-        btns.pack(fill="x", pady=(8, 0))
+        btns.pack(fill="x", pady=(4, 0))
         self._btn(btns, "置零", self.set_base).pack(side="left")
         self._btn(btns, "清除基准", self.clear_base).pack(side="left", padx=6)
 
@@ -361,35 +361,34 @@ class MeterApp:
         sg.pack(fill="x")
         for i, (k, label) in enumerate([("min", "最小"), ("max", "最大"),
                                         ("avg", "平均"), ("n", "样本")]):
+            row_i, col = i // 2, (i % 2) * 2
             tk.Label(sg, text=label, bg=C["card"], fg=C["muted"],
-                     font=(FONT, 9)).grid(row=i, column=0, sticky="w", pady=1)
+                     font=(FONT, 8)).grid(row=row_i, column=col, sticky="w", pady=1)
             var = tk.StringVar(value="—")
             tk.Label(sg, textvariable=var, bg=C["card"], fg=C["text"],
-                     font=(FONT, 9)).grid(row=i, column=1, sticky="e")
+                     font=(FONT, 8)).grid(row=row_i, column=col + 1, sticky="e", padx=(0, 12))
             self.stat_vars[k] = var
         sg.columnconfigure(1, weight=1)
-
-        # 弹性留白：把报警卡压到左栏底部，与右侧图表底边持平
-        tk.Frame(left, bg=C["bg"]).pack(fill="both", expand=True)
+        sg.columnconfigure(3, weight=1)
 
         # 报警卡
         o4, a = self._card(left, "上下限报警")
-        o4.pack(fill="x", pady=(10, 0))
+        o4.pack(fill="x", pady=(8, 0))
         ag = tk.Frame(a, bg=C["card"])
         ag.pack(fill="x")
         tk.Label(ag, text="下限", bg=C["card"], fg=C["muted"], font=(FONT, 9)).grid(row=0, column=0, sticky="w")
         self.lo_var = tk.StringVar(value="")
-        ttk.Entry(ag, textvariable=self.lo_var, width=8).grid(row=0, column=1, padx=4)
+        ttk.Entry(ag, textvariable=self.lo_var, width=7).grid(row=0, column=1, padx=3)
         tk.Label(ag, text="上限", bg=C["card"], fg=C["muted"], font=(FONT, 9)).grid(row=0, column=2, padx=(8, 0))
         self.hi_var = tk.StringVar(value="")
-        ttk.Entry(ag, textvariable=self.hi_var, width=8).grid(row=0, column=3, padx=4)
+        ttk.Entry(ag, textvariable=self.hi_var, width=7).grid(row=0, column=3, padx=3)
         self.alarm_en = tk.BooleanVar(value=False)
         tk.Checkbutton(ag, text="启用", variable=self.alarm_en, bg=C["card"], fg=C["muted"],
                        selectcolor=C["card2"], activebackground=C["card"],
                        activeforeground=C["text"], font=(FONT, 9), bd=0,
                        highlightthickness=0,
-                       command=self._apply_alarm).grid(row=1, column=0, sticky="w", pady=(6, 0))
-        self._btn(ag, "应用", self._apply_alarm).grid(row=1, column=3, sticky="e", pady=(6, 0))
+                       command=self._apply_alarm).grid(row=1, column=0, sticky="w", pady=(3, 0))
+        self._btn(ag, "应用", self._apply_alarm).grid(row=1, column=3, sticky="e", pady=(3, 0))
 
 
         # 右侧图表
@@ -407,7 +406,7 @@ class MeterApp:
         tk.Frame(bar, bg=C["line"], height=1).pack(fill="x", pady=(0, 6))
 
         row = tk.Frame(bar, bg=C["bg"])
-        row.pack(fill="x", padx=14, pady=(0, 8))
+        row.pack(fill="x", padx=12, pady=(0, 6))
 
         tk.Label(row, text="间隔(ms)", bg=C["bg"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
         self.interval_var = tk.StringVar(value="1000")
@@ -420,11 +419,11 @@ class MeterApp:
         self.lbl_file = tk.Label(row, text="未记录", bg=C["bg"], fg=C["muted"], font=(FONT, 9))
         self.lbl_file.pack(side="left", padx=10)
 
-        tk.Label(row, text=f"v{APP_VERSION} · 开发者 {APP_AUTHOR} · 协作 {APP_COOP} · {APP_SITE}",
-                 bg=C["bg"], fg=C["muted"], font=(FONT, 8), anchor="e").pack(side="right", padx=(12, 0))
+        tk.Label(row, text=f"v{APP_VERSION}", bg=C["bg"], fg=C["muted"],
+                 font=(FONT, 8), anchor="e").pack(side="right", padx=(10, 0))
         self.status = tk.StringVar(value="就绪")
         tk.Label(row, textvariable=self.status, bg=C["bg"], fg=C["muted"],
-                 font=(FONT, 9), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 0))
+                 font=(FONT, 8), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 0))
 
     def toggle_theme(self):
         self.theme = "light" if self.theme == "dark" else "dark"
