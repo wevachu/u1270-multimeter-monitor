@@ -22,7 +22,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 手持万用表上位机数据采集软件"
 APP_SUB = "U12xx 系列"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.5"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -100,6 +100,54 @@ FUNC_MAP = {k: (n, u) for k, n, u in FUNCS}
 
 
 # 安全色与 safety_level/safety_color 已拆到 src/core.py（纯函数，便于测试）
+
+
+def range_value(rng):
+    """从 CONF? 的量程串里取第一段数值，如 '+3.0E+01,+1.0E-03' -> 30.0"""
+    try:
+        return float(str(rng).split(",")[0])
+    except Exception:
+        return None
+
+
+SI_PREFIX = {12: "T", 9: "G", 6: "M", 3: "k", 0: "", -3: "m", -6: "µ", -9: "n", -12: "p"}
+
+
+def base_symbol(key):
+    if key in ("DCV", "ACV", "DIOD"):
+        return "V"
+    if key in ("DCI", "ACI"):
+        return "A"
+    if key in ("RES", "CONT"):
+        return "Ω"
+    if key == "CAP":
+        return "F"
+    if key == "FREQ":
+        return "Hz"
+    return ""
+
+
+def unit_from_range(rv, key):
+    """按量程选工程单位，使显示的数值与表盘一致。
+
+    例如电阻 30 Ω 量程 -> Ω；3 kΩ 量程 -> kΩ；
+    电流 0.3 A 量程 -> mA；电容 3e-9 F 量程 -> nF。
+    """
+    # 二极管/通断：表盘固定用 V / Ω，没有量程信息也要固定单位
+    if key == "DIOD":
+        return 1.0, "V"
+    if key == "CONT":
+        return 1.0, "Ω"
+    sym = base_symbol(key)
+    if not sym or not rv or rv <= 0:
+        return None, None
+    if rv >= 1000 and sym == "V":
+        return 1.0, "V"
+    import math
+    e = int(math.floor(math.log10(rv)))
+    g = 3 * int(math.floor(e / 3))
+    g = max(-12, min(12, g))
+    return 10 ** (-g), SI_PREFIX[g] + sym
 
 
 def scale_unit(v, key):
@@ -212,6 +260,8 @@ class MeterApp:
         self.sub_meter_val = None
         self.sub_key = "DCV"
         self.sub_name = "直流电压"
+        self.sub_factor = None
+        self.sub_unit = None
         self.samples = []
         self.ident = ""
         self.base = None
@@ -232,6 +282,8 @@ class MeterApp:
         self.value_color = C["text"]
         self.unit_factor = 1.0
         self.unit_name = "V"
+        self.range_factor = None
+        self.range_unit = None
         self._suffix = ""
         self.safety_on = True
         self._level = -1
@@ -471,11 +523,30 @@ class MeterApp:
         tk.Label(row, text=f"v{APP_VERSION} · 开发者 {APP_AUTHOR} · 协作 {APP_COOP} · {APP_SITE}",
                  bg=C["bg"], fg=C["muted"], font=(FONT, 9), anchor="e").pack(side="right", padx=(8, 0))
         self.status = tk.StringVar(value="就绪")
-        self.lbl_full = tk.Label(row, text="", bg=C["bg"], fg=C["muted"],
-                                 font=(FONT, 8), anchor="w")
-        self.lbl_full.pack(side="left", padx=(0, 10))
+        self._status_seq = 0
+        self._status_idle = "就绪"
+        self._hold_until = 0.0
         tk.Label(row, textvariable=self.status, bg=C["bg"], fg=C["muted"],
-                 font=(FONT, 9), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 0))
+                 font=(FONT, 9), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 8))
+
+    def _set_status(self, text, hold=0.0):
+        """状态栏写入。
+
+        hold > 0：保持该文本 hold 秒（期间其它状态不覆盖），之后回到常态文字。
+        """
+        if hold > 0:
+            self._hold_until = time.time() + hold
+        elif time.time() < self._hold_until:
+            return          # 保持期内忽略临时状态（如自动识别提示）
+        self._status_seq += 1
+        self.status.set(text)
+        if hold > 0:
+            seq = self._status_seq
+            self.root.after(int(hold * 1000), lambda: self._restore_status(seq))
+
+    def _restore_status(self, seq):
+        if seq == self._status_seq:
+            self.status.set(getattr(self, "_status_idle", "就绪"))
 
     def toggle_theme(self):
         self.theme = "light" if self.theme == "dark" else "dark"
@@ -499,7 +570,7 @@ class MeterApp:
             self._rebuilding = False
         self.settings["theme"] = self.theme
         save_settings(self.settings)
-        self.status.set("已切换为" + ("浅色主题" if self.theme == "light" else "深色主题"))
+        self._set_status("已切换为" + ("浅色主题" if self.theme == "light" else "深色主题"))
 
     def show_about(self):
         w = tk.Toplevel(self.root)
@@ -574,7 +645,7 @@ class MeterApp:
             self._stop_blink()
             self._set_value(self.fmt_num(self.values[-1] * self.unit_factor)
                             if self.values else "—")
-        self.status.set("安全配色已" + ("启用" if self.safety_on else "关闭"))
+        self._set_status("安全配色已" + ("启用" if self.safety_on else "关闭"))
 
     def _stop_blink(self):
         if self._blink_job:
@@ -675,7 +746,7 @@ class MeterApp:
             pref = [p for p in ports if p.upper() == "COM1"] or ports
             self.port_var.set(pref[0])
         if not ports:
-            self.status.set("未发现串口，请检查 USB 线")
+            self._set_status("未发现串口，请检查 USB 线")
 
     def toggle_connect(self):
         if self.ser:
@@ -688,7 +759,7 @@ class MeterApp:
         if not port:
             messagebox.showwarning("提示", "请先选择一个串口")
             return
-        self.status.set(f"{port} 正在探测设备（自动匹配通信参数）…")
+        self._set_status(f"{port} 正在探测设备（自动匹配通信参数）…")
         self.btn_conn.config(text="断开")
         threading.Thread(target=self._connect_worker, args=(port,), daemon=True).start()
 
@@ -705,7 +776,7 @@ class MeterApp:
             seen.add((baud, bits, par_name))
             try:
                 ser = serial.Serial(port, baud, bytesize=bits,
-                                    parity=par[par_name], stopbits=1, timeout=1.0)
+                                    parity=par[par_name], stopbits=1, timeout=0.05)
             except Exception as e:
                 last_err = str(e)
                 continue
@@ -739,8 +810,9 @@ class MeterApp:
                     self.q.put(("subsample", sub0))
                 if batt0 is not None:
                     self.q.put(("batt", batt0))
-                self.q.put(("connected", ident))
+                # 先发通信参数（会被“完整设备信息”覆盖 5 秒后再回到就绪），保证完整信息可见
                 self.q.put(("warn", f"通信参数：{baud} {bits}{par_name}1"))
+                self.q.put(("connected", ident))
                 return
             try:
                 ser.close()
@@ -760,7 +832,7 @@ class MeterApp:
             time.sleep(0.08)
         return None
 
-    def _query(self, ser, cmd, timeout=0.6):
+    def _query(self, ser, cmd, timeout=0.4):
         """发送一条命令并**等完整应答行**（以 \r\n 结束）。
 
         早期实现是"等 30ms 有字节就读一次"，会读到上一条命令的尾巴，
@@ -782,13 +854,12 @@ class MeterApp:
                         if buf.endswith(b"\r\n") or buf.endswith(b"\n"):
                             break
                 # 排空可能残留的字节，保证下一条命令从干净状态开始
-                time.sleep(0.01)
                 if ser.in_waiting:
                     try:
                         ser.read(ser.in_waiting)
                     except Exception:
                         pass
-                time.sleep(0.02)   # 命令间隔
+                time.sleep(0.01)   # 命令间隔
                 return buf.decode(errors="replace").strip()
         except Exception:
             return ""
@@ -807,12 +878,11 @@ class MeterApp:
         self.lbl_ident.config(text="未连接")
         self.sub_meter.config(text="")
         self.lbl_batt.config(text="")
-        self.lbl_full.config(text="")
         self.sub_meter_val = None
         self.has_sub = False
         self.has_batt = False
         self.sub_fail = 0
-        self.status.set("已断开")
+        self._set_status("已断开")
 
     # ---------------- 采集 ----------------
     def _loop(self):
@@ -820,7 +890,7 @@ class MeterApp:
         while self.running and self.ser:
             t0 = time.time()
             n += 1
-            if n % 3 == 1:
+            if True:   # 每周期查挡位，切换后 1 秒内更新
                 conf = self._query(self.ser, "CONF?")
                 if conf:
                     self.q.put(("conf", conf))
@@ -906,7 +976,7 @@ class MeterApp:
         self.logging = True
         self.btn_log.config(text="停止记录")
         self.lbl_file.config(text=os.path.basename(path))
-        self.status.set("记录中 → " + path)
+        self._set_status("记录中 → " + path)
 
     def stop_log(self):
         self.logging = False
@@ -921,7 +991,7 @@ class MeterApp:
         if hasattr(self, "btn_log"):
             self.btn_log.config(text="开始记录")
         if self.csv_path:
-            self.status.set("已停止记录：" + os.path.basename(self.csv_path))
+            self._set_status("已停止记录：" + os.path.basename(self.csv_path))
 
     def clear(self):
         self._suffix = ""
@@ -938,13 +1008,13 @@ class MeterApp:
     def set_base(self):
         if self.values:
             self.base = self.values[-1]
-            self.status.set(f"相对基准已设为 {self.base:.6g}")
+            self._set_status(f"相对基准已设为 {self.base:.6g}")
         else:
-            self.status.set("暂无数据，无法置零")
+            self._set_status("暂无数据，无法置零")
 
     def clear_base(self):
         self.base = None
-        self.status.set("基准已清除")
+        self._set_status("基准已清除")
 
     def _apply_alarm(self):
         self.alarm_on = bool(self.alarm_en.get())
@@ -956,7 +1026,7 @@ class MeterApp:
             self.alarm_hi = float(self.hi_var.get()) if self.hi_var.get().strip() else None
         except ValueError:
             self.alarm_hi = None
-        self.status.set("报警已启用" if self.alarm_on else "报警已关闭")
+        self._set_status("报警已启用" if self.alarm_on else "报警已关闭")
 
     # ---------------- 队列 ----------------
     def _drain_queue(self):
@@ -972,12 +1042,7 @@ class MeterApp:
                     if len(parts) >= 4:
                         short = f"{parts[1]} · {parts[2]} · {parts[3]}"
                     self.lbl_ident.config(text=short)
-                    self.lbl_full.config(text=payload)
-                    self.root.after(5000, lambda: self.lbl_full.config(text=""))
-                    self.root.after(4000, lambda: self.status.set(
-                        "若万用表持续滴滴响：Setup → MENU 3 → BEEP → OFF 可关闭蜂鸣"))
-                    self.root.after(16000, lambda: self.status.set("就绪"))
-                    self.status.set("已连接 " + (parts[1] if len(parts) >= 2 else ""))
+                    self._set_status(payload, hold=5.0)
                     self.start_acq()
                 elif kind == "sample":
                     self._on_sample(*payload)
@@ -996,14 +1061,14 @@ class MeterApp:
                     if not self.has_sub:
                         self.sub_meter.config(text="")
                 elif kind == "err":
-                    self.status.set(payload)
+                    self._set_status(payload)
                     messagebox.showerror("连接失败", payload)
                 elif kind == "raw":
                     txt = str(payload).strip()
                     self._set_value(txt[:14] if len(txt) <= 14 else "…", C["muted"])
-                    self.status.set("表返回：" + txt)
+                    self._set_status("表返回：" + txt)
                 elif kind == "warn":
-                    self.status.set(payload)
+                    self._set_status(payload)
                 elif kind == "disconnect":
                     self.disconnect()
         except queue.Empty:
@@ -1018,14 +1083,27 @@ class MeterApp:
         key, nice, unit = map_func(fn)
         self.sub_key = key
         self.sub_name = nice
+        rv = range_value(rng)
+        self.sub_factor, self.sub_unit = unit_from_range(rv, key)
         self._show_sub()
 
     def _show_sub(self):
         if self.sub_meter_val is None:
             return
-        f, u = scale_unit(self.sub_meter_val, self.sub_key)
-        self.sub_meter.config(
-            text=f"表副显示  {self.fmt_num(self.sub_meter_val * f)} {u}  ({self.sub_name})")
+        v = self.sub_meter_val
+        if abs(v) >= OL_THRESHOLD:
+            txt = "OL"
+        elif abs(v) < 1e-12:
+            # 副显示为 0 时不要出现 "0 nV" 这种怪单位，直接显示 0
+            txt = "0"
+        elif getattr(self, "sub_factor", None) is not None:
+            f, u = self.sub_factor, self.sub_unit
+            txt = f"{self.fmt_num(v * f)} {u}"
+        else:
+            # 副显示量程未知时按电压 V 显示（FETC? @2 的原始量纲就是伏特）
+            sym = base_symbol(self.sub_key) or "V"
+            txt = f"{self.fmt_num(v)} {sym}"
+        self.sub_meter.config(text=f"表副显示  {txt}  ({self.sub_name})")
 
     def _apply_conf(self, text):
         fn, rng = parse_conf(text)
@@ -1034,6 +1112,10 @@ class MeterApp:
         key, nice, unit = map_func(fn)
         self.range_text = fmt_range(rng)
         self.range_lbl.config(text=("量程 " + self.range_text) if self.range_text else "")
+        # 显示单位跟随表盘量程（不再按读数大小自动切换 SI 前缀）
+        rv = range_value(rng)
+        self.range_factor, self.range_unit = unit_from_range(rv, key)
+        self._status_idle = f"{nice}" + (f"｜量程 {self.range_text}" if self.range_text else "")
         if self.auto_var.get() and key != self.func_key:
             self.func_key = key
             self.func_var.set(f"{nice}（{unit}）")
@@ -1047,7 +1129,9 @@ class MeterApp:
             self.sub_val.config(text="—")
             self._set_value("—")
             self.redraw()
-            self.status.set(f"自动识别：{nice}｜量程 {self.range_text}（曲线已重置）")
+            self._set_status(f"自动识别：{nice}｜量程 {self.range_text}（曲线已重置）")
+        else:
+            self._set_status(self._status_idle)
 
     def _on_func_change(self):
         name = self.func_var.get().split("（")[0]
@@ -1063,7 +1147,10 @@ class MeterApp:
         except Exception:
             self.sample_ms = 1000
         _, base_unit = FUNC_MAP.get(self.func_key, ("", ""))
-        factor, unit = scale_unit(v, self.func_key)
+        if getattr(self, "range_factor", None) is not None:
+            factor, unit = self.range_factor, self.range_unit
+        else:
+            factor, unit = scale_unit(v, self.func_key)
         self.unit_factor = factor
         self.unit_name = unit or base_unit
         self.unit_lbl.config(text=self.unit_name)
@@ -1153,7 +1240,7 @@ class MeterApp:
         except Exception:
             pass
         tag = "超出 CAT IV 量程" if level == 3 else "超限"
-        self.status.set(f"{tag}：{self.fmt_num(v * self.unit_factor)} {self.unit_name}")
+        self._set_status(f"{tag}：{self.fmt_num(v * self.unit_factor)} {self.unit_name}")
 
     def _write_row(self, ts, v, unit):
         if not (self.logging and self.csv_writer):
@@ -1166,7 +1253,7 @@ class MeterApp:
             self.csv_file.flush()
         except Exception as e:
             self.logging = False
-            self.status.set("写文件失败：" + str(e))
+            self._set_status("写文件失败：" + str(e))
 
     # ---------------- Excel ----------------
     def export_excel(self):
@@ -1209,7 +1296,7 @@ class MeterApp:
                 ws2.append(["最大值", max(self.values)])
                 ws2.append(["平均值", sum(self.values)/len(self.values)])
             wb.save(path)
-            self.status.set("已导出：" + os.path.basename(path))
+            self._set_status("已导出：" + os.path.basename(path))
             messagebox.showinfo("完成", "已导出到：\n" + path)
         except Exception as e:
             messagebox.showerror("导出失败", str(e))
