@@ -4,13 +4,11 @@
 
 **把手持万用表的读数，变成可看、可存、可分析的数据**
 
-[![Release](https://img.shields.io/github/v/release/wevachu/u12xx-multimeter-monitor?color=2563eb&label=release)](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
-[![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
-[![Tests](https://img.shields.io/badge/tests-120%20passed-16a34a)](tests)
-[![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
-[![Stars](https://img.shields.io/github/stars/wevachu/u12xx-multimeter-monitor?color=f59e0b)](https://github.com/wevachu/u12xx-multimeter-monitor/stargazers)
+![Release](https://img.shields.io/github/v/release/wevachu/u12xx-multimeter-monitor?color=2563eb&label=release)
+![License](https://img.shields.io/badge/license-MIT-22c55e)
+![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
+![Tests](https://img.shields.io/badge/tests-128%20passed-16a34a)
 
 [English](README.en.md) · **中文**
 
@@ -20,415 +18,390 @@
 
 ---
 
+## 一句话
+
+免安装的 Windows 上位机，通过 U1173A 红外-USB 线读取 **Agilent / Keysight U12xx 系列**手持万用表的
+主显示、副显示、电量与挡位信息，实时画曲线、做统计、存 CSV、导出 Excel，
+并按 **ISO 3864** 对电压/温度做安全分级着色。
+
+**已实测**：Keysight U1273A（固件 V01.95）
+**社区反馈可用**：U1271A / U1272A / U1273AX
+**协议同源、待验证**：U1210 / U1230 / U1240 / U1250 / U1280
+
+---
+
 ## 目录
 
 - [为什么做这个](#为什么做这个)
 - [功能特性](#功能特性)
 - [支持的型号](#支持的型号)
-- [截图](#截图)
-- [安装](#安装)
-- [快速上手](#快速上手)
+- [快速开始](#快速开始)
 - [界面说明](#界面说明)
-- [安全配色规则](#安全配色规则)
+- [单位与量程（重要）](#单位与量程重要)
+- [安全配色](#安全配色)
 - [通信协议](#通信协议)
+- [软件架构](#软件架构)
+- [性能与可靠性](#性能与可靠性)
+- [已知限制](#已知限制)
 - [常见问题](#常见问题)
 - [故障排查](#故障排查)
-- [代码结构](#代码结构)
 - [开发与构建](#开发与构建)
+- [文档导航](#文档导航)
 - [路线图](#路线图)
 - [参与贡献](#参与贡献)
-- [贡献者](#贡献者)
-- [版权与授权](#版权与授权)
+- [版权与致谢](#版权与致谢)
 
 ---
 
 ## 为什么做这个
 
-Keysight 官方上位机（Handheld Meter Logger）能记录数据，但：
+Keysight 官方 Handheld Meter Logger 能记录数据，但：
 
-- 体积大、启动慢，安装包 400 MB+
-- 界面固定，深色环境下刺眼
+- 安装包 400 MB+，启动十几秒
+- 界面固定，暗光环境下刺眼
 - 不区分电压等级，测 500 V 和测 5 V 长得一样
-- 导出的 Excel 需要自己再加工
+- 导出后还要手工整理
 
-本项目只做一件事：**把表盘上的数字，稳定地搬到屏幕上并留下来**。轻量、单文件夹、双击即用。
+本项目只做一件事：**把表盘上的数字，稳定地搬到屏幕上并留下来**。
 
 | | 本项目 | 官方 Logger |
 |---|---|---|
-| 体积 | 约 33 MB（文件夹版） | 400 MB+ |
+| 体积 | 33 MB（文件夹版，免安装） | 400 MB+ |
 | 启动 | 1 秒内 | 十几秒 |
-| 安全配色 | ✅ ISO 3864 四级分档 | ❌ |
-| 深色主题 | ✅ | ❌ |
-| Excel 导出 | ✅ 含趋势图与统计页 | 需手动加工 |
-| 开源可改 | ✅ MIT | ❌ |
-| 支持新型号 | 跟随社区反馈 | 取决于厂商 |
+| 安全配色 | ✅ ISO 3864 三级电压 / 三档温度 | ❌ |
+| 副显示 | ✅ 与主读数同屏 | 部分版本 |
+| 导出 | ✅ CSV + 直接生成 Excel | CSV |
+| 源码 | ✅ MIT，可自行修改 | ❌ |
 
 ---
 
 ## 功能特性
 
-**测量与显示**
+**采集**
+- 主读数实时读取，1 秒/次（间隔可调）
+- **副显示（表盘第二行）**：`FETC? @2`，与主读数同屏
+- **电量**：`SYST:BATT?`，每 10 分钟刷新
+- **自动识别挡位**：轮询 `CONF?`，跟随旋钮切换功能/量程/单位，1 秒内响应
 
-- 自动识别档位：轮询 `CONF?`，旋钮一转，功能名 / 单位 / 量程自动跟随
-- 单位自动换算：pF–mF、µV–kV、mΩ–MΩ、nA–kA
-- 大字读数自适应，长数字不溢出
-- **万用表副显示**：读取表盘第二行（`FETC? @2`），与主读数同屏显示
-- 统计值：平均值 / 最大值 / 最小值 / 相对值
-- 显示位数：自动或 3–7 位有效数字
-- 置零与基准：一键设基准，显示相对值
+**显示**
+- 大字读数 + 工程单位（跟随表盘量程，见 [单位与量程](#单位与量程重要)）
+- 深色 / 浅色双主题
+- ISO 3864 安全配色：电压 48 / 100 / 600 V 三级，温度 45 / 60 / 70 ℃ 烫伤预警
+- 统计：最小 / 最大 / 平均 / 相对基准 / 样本数
+- 上下限报警（越限变红 + 闪烁）
 
-**记录与分析**
+**记录**
+- CSV 持续记录（可设间隔）
+- 趋势图 + 导出 Excel（自动列宽、冻结首行）
 
-- 实时趋势曲线，切档自动重置，避免不同功能数据混淆
-- 统计：最小 / 最大 / 平均 / 样本数
-- CSV 记录：毫秒级时间戳
-- Excel 导出：走势图 + 统计页
-- 上下限报警：超限变红并蜂鸣
-
-**安全与可用性**
-
-- ISO 3864 / IEC 60073 安全配色，电压四级、温度三档烫伤预警
-- 电量显示（`SYST:BATT?`，每 10 分钟刷新一次）
-- 深浅主题切换，选择会被记住
-- 串口参数自动协商（9600/19200、8/7 位、N/E/O）
-- 二极管反偏自动标注
+**工程**
+- 纯函数核心逻辑（`src/core.py`）与 UI 解耦，可单测
+- 128 个单元测试，`check.bat` 一键跑完
+- 串口线程与界面通过 `queue` 通信，界面不卡
 
 ---
 
 ## 支持的型号
 
-本项目面向 **U12xx 全系手持表**（IR-USB 接口）。协议同源，但只有 U1273A 经过真机验证：
+协议同源，但**只有 U1273A 经过真机逐项验证**：
 
 | 系列 | 型号 | 状态 | 说明 |
 |---|---|---|---|
-| **U1270** | **U1273A** | ✅ **已实测** | 固件 V01.95；主/副双显示、电量、自动档位全部验证 |
-| U1270 | U1271A / U1272A / U1273AX | ✅ **已实测** | 社区用户 2026-12 反馈：连接、自动档位、导出正常 |
-| **U1280** | U1281A / U1282A | ⚪ 待验证 | 同为手持表 + IR-USB |
-| **U1250** | U1251A/B、U1252A/B、U1253A/B | ⚪ 待验证 | 社区脚本曾用于 U1253A，可信度较高 |
+| **U1270** | **U1273A** | ✅ 真机实测 | 固件 V01.95；主/副显示、电量、自动挡位全部验证 |
+| U1270 | U1271A / U1272A / U1273AX | ✅ 社区实测 | 2026-12 用户反馈：连接、自动挡位、导出正常 |
+| **U1280** | U1281A / U1282A | ⚪ 待验证 | 手持表 + IR-USB |
+| **U1250** | U1251A/B、U1252A/B、U1253A/B | ⚪ 待验证 | 社区脚本曾用于 U1253A |
 | **U1240** | U1241A/B、U1242A/B | ⚪ 待验证 | libsigrok 有对应解析器 |
 | **U1230** | U1231A / U1232A / U1233A | ⚪ 待验证 | libsigrok 有对应解析器 |
-| **U1210** | U1211A / U1212A / U1213A | ⚪ 待验证 | 钳形表，量程与单位可能不同 |
-| 台式 | 34401A / 34461A 等 | ❌ 不支持 | LAN/USB-TMC + 完整 SCPI，协议不同 |
+| **U1210** | U1211A / U1212A / U1213A | ⚪ 待验证 | 钳形表，量程/单位可能不同 |
+| 台式 | 34401A / 34461A 等 | ❌ 不支持 | LAN/USB-TMC + 完整 SCPI |
 
-> 🟡 = 同协议推断，未实测；⚪ = 完全未验证。**请勿把"预期可用"当成"已支持"**。
-
-完整矩阵、测试步骤与反馈模板见 **[docs/compatibility.md](docs/compatibility.md)**。
-手里有其他型号？欢迎到 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10) 贴一行结果。
+> ⚪ 仅代表协议推断，**不是"已支持"**。欢迎按 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10) 模板反馈一行结果。
 
 ---
 
-## 截图
+## 快速开始
 
-<table>
-<tr>
-<td width="50%"><b>深色主题（默认）</b><br/><img src="docs/screenshot.png"/></td>
-<td width="50%"><b>浅色主题</b><br/><img src="docs/screenshot-light.png"/></td>
-</tr>
-</table>
+### 1. 下载
 
-**各档位实测**
+到 [Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases) 下载
+`U12xx-Monitor-v1.4.5-win64.zip`，解压到任意目录（**整个文件夹都要保留**，`_internal` 是运行时）。
 
-![各档位](docs/modes.png)
+### 2. 连接
 
-**主题切换**
+1. 万用表开机，红外窗口对准 U1173A 线夹（约 1 cm）
+2. 插 USB，设备管理器「端口」应出现 `Prolific USB-to-Serial Comm Port (COMx)`
+3. 若显示「PL2303HXA自2012已停产」→ 装包内 `驱动_PL2303_3.3.2.102\ser2pl.inf`，拔插一次
+4. 打开软件 → 选串口 → 点「连接」
 
-![主题切换](docs/demo.gif)
+### 3. 第一次使用建议
 
-**ISO 3864 安全配色**
-
-![安全色](docs/safety-colors.png)
-
-**30 秒操作演示**
-
-[▶ 观看视频（demo.mp4，32 秒）](docs/demo.mp4) — 直流电压 → 通断（绿色）→ 温度（黄色预警）
-
----
-
-## 安装
-
-### 方式一：下载即用（推荐）
-
-1. 到 [Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases) 下载 `U1270-Monitor-vX.Y.Z-win64.zip`
-2. 解压到任意目录（例如 `D:\Tools\U1270`）
-3. 进入 `安捷伦-是德U1270系列万用表上位机软件` 文件夹，双击 exe
-
-> **这是文件夹版（onedir）**：`_internal` 是运行时依赖，**不能只拷 exe**。
-> 若 Windows 提示"已保护你的电脑"，点「更多信息」→「仍要运行」。
-
-### 方式二：源码运行
-
-```bash
-git clone https://github.com/wevachu/u12xx-multimeter-monitor.git
-cd u12xx-multimeter-monitor
-pip install -r requirements.txt
-python src/U1270_Monitor.py
-```
-
-### 方式三：自行打包
-
-```bat
-build-win64.bat      :: 64 位
-build-win32.bat      :: 32 位（需 32 位 Python）
-```
-
-完整说明见 **[docs/build.md](docs/build.md)**。
-
-### 硬件与驱动
-
-| 项目 | 说明 |
-|---|---|
-| 接口 | U1173A IR-USB 红外电缆（内置 Prolific PL2303） |
-| 串口参数 | 9600 / 8 数据位 / 无校验 / 1 停止位（表内 Setup → MENU 4 可改） |
-| 驱动 | ⚠️ **PL2303HXA 老芯片必须用 3.3.2.102 版驱动** |
-
-设备管理器显示「PL2303HXA自2012已停产」且无 COM 口 → 按 [docs/driver.md](docs/driver.md) 降级驱动。
-配套软件（官方 Logger、驱动、固件更新器）的下载地址与 SHA-256 见 [docs/resources.md](docs/resources.md)。
-
----
-
-## 快速上手
-
-```
-① 插红外线 → ② 表开机 → ③ 红外窗口对准线夹（约 1cm）
-        ↓
-④ 打开软件 → 选 COM 口 → 点「连接」
-        ↓
-⑤ 状态栏出现 "U1273A · 序列号 · 固件" 即成功
-```
-
-连接成功后转动旋钮即可，其余全自动。
+- 把表 **Setup → MENU 3 → BEEP → OFF**，否则连接后会持续"滴滴"响（见 [常见问题](#常见问题)）
+- 长记录前把 **APO** 调到 99 分钟或 `D`，避免中途自动关机
 
 ---
 
 ## 界面说明
 
-| 区域 | 内容 |
-|---|---|
-| 顶栏 | 串口 / 波特率 / 数据位 / 校验 / 连接按钮 / 设备型号·序列号·固件 |
-| 测量功能 | 功能下拉（固定宽度）+ 右侧量程；标题行：☑ 自动识别挡位　☑ 安全配色 |
-| 读数区 | 大字读数 + 单位，自动占满左栏高度 |
-| 副显示 | 平均 / 最大 / 最小 / 相对 / 无，数值显示在右侧 |
-| 显示位数 | 自动 / 3–7，同行右侧为 置零 / 清除基准 |
-| 统计 | 最小·最大 / 平均·样本（两列） |
-| 上下限报警 | 下限 / 上限 / 启用 / 应用 |
-| 趋势图 | 右下角内置记录条：间隔(ms) / 开始记录 / 清空 / 导出 Excel / 未记录 |
-| 底部状态 | 运行状态 + `v1.3.3 · 开发者 wevachu · 协作 DeepSeek · wevachu.com` |
+```
+┌──────────────────────────────────────────────────────────────┐
+│ 串口 COMx ▾ 刷新 9600 8 N ▾ [连接]   型号·序列号·固件   深色 关于 │
+├───────────────┬──────────────────────────────────────────────┤
+│ 测量功能  ☑自动识别 ☑安全配色 │ 趋势                          │
+│ ┌───────────┐ │                                              │
+│ │  12.0087  │ │            (实时曲线)                        │
+│ │     V     │ │                                              │
+│ │ 表副显示 …│ │                                              │
+│ └───────────┘ │                                              │
+│ 统计值 ▾  显示位数 ▾ 置零 清除基准                            │
+│ 统计 最小/最大/平均/样本                                       │
+│ 上下限报警 下限 上限 启用 应用                                 │
+├───────────────┴──────────────────────────────────────────────┤
+│ 状态：电阻｜量程 30 / 0.001          电量 45%   v1.4.5 …      │
+└──────────────────────────────────────────────────────────────┘
+```
 
-**快捷键**：无（GUI 全鼠标操作）。
+- **连接后**：状态栏先显示完整设备信息（`Agilent Technologies,U1273A,MY54110066,V01.95`）5 秒，随后回到「挡位｜量程」
+- **切换挡位**：1 秒内更新功能与量程，曲线自动清空（避免不同功能的数据混在一起）
 
 ---
 
-## 安全配色规则
+## 单位与量程（重要）
 
-遵循 **ISO 3864-4 / IEC 60073**，色值取 RAL 标准：
+**显示单位由量程决定，不由读数决定** —— 这是与表盘保持一致的关键。
 
-| 等级 | 颜色 | RAL | 电压（DCV/ACV） | 温度 | 其他 |
-|---|---|---|---|---|---|
-| 正常 | 🟢 绿 `#31865C` | RAL 6032 | — | — | 通断 <25 Ω、电阻 <1 Ω、二极管 0.1–0.9 V |
-| 注意 | 🟡 黄 `#F3AD1E` | RAL 1003 | 48–100 V | 45–60 ℃ | 二极管 0.9–1.5 V |
-| 危险 | 🔴 红 `#9E3C3C` | RAL 3001 | 100–600 V | 60–70 ℃ | — |
-| 超限 | ⬛ 深红 `#7A1A1A` | — | >600 V（闪烁+蜂鸣） | >70 ℃ | — |
+| 功能 | 量程 | 显示示例 |
+|---|---|---|
+| 电阻 | 30 Ω | `0.012628 Ω` |
+| 电阻 | 3 kΩ | `0.1234 kΩ` |
+| 直流电压 | 30 V | `12.0087 V` |
+| 直流电压 | 30 mV | `5.89 mV` |
+| 电流 | 300 mA | `12.3 mA` |
+| 电容 | 3 nF | `1.2 nF` |
+| 二极管 | 无量程 | `-0.000675 V`（固定 V） |
+| 通断 | 无量程 | `0.512 Ω`（固定 Ω） |
 
-> 电压低于 48 V **不上绿色**，避免整屏泛绿导致警示失效。
-> 二极管反偏（负值）不上色，仅标注「反偏」。
+早期版本按读数大小自动换前缀（0.012 Ω → 12.6 mΩ），数值虽对但和表盘差 1000 倍，容易误判。
+完整推导与不同步原因见 **[docs/units.md](docs/units.md)**。
+
+---
+
+## 安全配色
+
+遵循 **ISO 3864**（安全标志）与 **IEC 60073**（编码原则）：
+
+| 类别 | 阈值 | 颜色 |
+|---|---|---|
+| 电压 | ≥ 600 V | 红（危险） |
+| 电压 | ≥ 100 V | 橙（警告） |
+| 电压 | ≥ 48 V | 黄（注意） |
+| 温度 | ≥ 70 ℃ | 红 |
+| 温度 | ≥ 60 ℃ | 橙 |
+| 温度 | ≥ 45 ℃ | 黄 |
+
+纯函数实现在 `src/core.py`，由 `tests/` 覆盖，不依赖界面。
 
 ---
 
 ## 通信协议
 
-U1270 系列的固件（V01.95）只开放了极简 SCPI：
+万用表通过 IR-USB 以 **9600 8N1** ASCII 通信，命令以 `\n` 结尾，应答以 `\r\n` 结束。
 
-| 命令 | 返回示例 | 说明 |
+| 命令 | 应答示例 | 用途 |
 |---|---|---|
-| `*IDN?` | `Agilent Technologies,U1273A,MY54110066,V01.95` | 型号 / 序列号 / 固件 |
-| `READ?` | `+5.24117000E+00` | 主显示读数（超量程 `+9.90000000E+37`） |
-| `CONF?` | `"VOLT:AC +1.00000000E+03,+1.00000000E-01"` | 功能 + 量程 + 分辨率 |
-| `STAT?` | `"000001000312L00000000"` | 面板状态位（未完全解析） |
-| 其他（`FUNC?`、`MEAS?`、`CONF:...`） | `*E` | 该固件不支持 |
+| `*IDN?` | `Agilent Technologies,U1273A,MY54110066,V01.95` | 设备识别 |
+| `CONF?` | `"VOLT:AC +1.0E+03,+1.0E-01"` | 当前功能 + 量程 + 分辨率 |
+| `READ?` | `+5.71864000E+00` | 主显示读数 |
+| `FETC? @2` | `+5.96460000E-03` | 副显示读数 |
+| `CONF? @2` | `"VOLT +1.0E+03,+1.0E-01"` 或 `*E` | 副显示配置（部分挡位不支持） |
+| `SYST:BATT?` | `+5.19E+01` | 电量百分比 |
+| `STAT?` | `"000001000312L00000000"` | 状态位（未完全解析） |
 
-**限制**：V01.95 无法远程切档；副显示无法读取；完整 SCPI 需固件 4.02+（升级风险见 [docs/resources.md](docs/resources.md)）。
+**读写的纪律**（v1.4.5 起强制）：
+
+1. 发命令前清空接收缓存
+2. **读到 `\r\n` 为止**，不按时间猜
+3. 读完后排空残留字节
+4. 命令间隔 ≥ 10 ms
+
+否则会读到上一条命令的尾巴，表解析失败并蜂鸣 —— 这是 v1.4.2 修复的问题。
+
+---
+
+## 软件架构
+
+```
+┌─────────────┐   queue.Queue   ┌──────────────────┐   pyserial   ┌────────┐
+│  Tkinter UI │ ◀─────────────▶ │  串口线程 _loop   │ ◀──────────▶ │ 万用表 │
+│  (主线程)    │  ("sample", …)  │  _connect_worker │              │ IR-USB │
+└─────────────┘                 └──────────────────┘              └────────┘
+        │
+        └── src/core.py（纯函数：安全配色 / 分级）── tests/（128 个用例）
+```
+
+- **UI 与串口完全解耦**：界面每 80 ms 取一次队列，不阻塞
+- **纯函数抽离**：颜色分级逻辑不依赖 tkinter，可直接单测
+- **单文件主程序**：`src/U1270_Monitor.py`，便于分发与二次修改
+
+---
+
+## 性能与可靠性
+
+| 指标 | 实测值 |
+|---|---|
+| 单命令往返 | `CONF?` 74 ms / `READ?` 33 ms / `FETC? @2` 41 ms |
+| 一轮采样（3 条命令） | ≈ 180 ms（间隔 1000 ms，余量充足） |
+| 挡位切换响应 | ≤ 1 秒 |
+| 连续查询稳定性 | 80 次查询 0 异常 |
+| 错帧率（旧版对照） | 9/15 → 0/15 |
+
+---
+
+## 已知限制
+
+| 限制 | 说明 | 规避 |
+|---|---|---|
+| **蜂鸣** | 仪器每收到一条命令蜂鸣一次，软件无法远程关闭 | 表上 Setup → MENU 3 → BEEP → OFF |
+| 副显示单位 | 电阻/二极管挡 `CONF? @2` 返回 `*E`，只能固定 V | 已知且可接受 |
+| 串口独占 | 不能与官方 Meter Logger 同时打开同一 COM 口 | 关闭其一 |
+| 自动关机 | 表默认 10 分钟 APO | Setup → MENU 3 → APO 调大或 D |
+| 状态位 | `STAT?` 只显示未解析 | 待补充 |
 
 ---
 
 ## 常见问题
 
 <details>
-<summary><b>连不上，提示「万用表无响应」？</b></summary>
-
-按顺序排查：① 表是否开机 ② 红外窗口是否对准（约 1 cm）③ 设备管理器里有无 COM 口 ④ 是否被 Keysight 官方软件占用串口。
-</details>
-
-<details>
-<summary><b>显示 OL 是什么意思？</b></summary>
-
-超量程。万用表返回 `9.9E+37`，软件会显示 OL 且不计入统计、不画曲线。
-</details>
-
-<details>
-<summary><b>为什么不显示表盘第二行（副显示）？</b></summary>
-
-`READ?` 只返回主显示值，副显示无法通过命令读取，属于固件限制。
-</details>
-
-<details>
-<summary><b>能远程切换档位吗？</b></summary>
-
-不能。V01.95 固件不支持 `CONF:...` 设置命令，只能在表上手动转旋钮。
-</details>
-
-<details>
 <summary><b>连接后万用表一直"滴滴"响？</b></summary>
 
-这是仪器的正常行为：**每收到一条串口命令，蜂鸣器就响一声**。软件每秒查询几次，所以听起来是连续的。
-在表上关掉即可：**Setup → MENU 3 → BEEP → OFF**（默认 3491 Hz）。关掉后不影响任何测量。
+仪器每收到一条串口命令就蜂鸣一次（手册第 128 页：MENU 3 → BEEP，默认 3491 Hz）。
+软件每秒查询数次，所以听感是连续"滴滴"。
+
+**关闭方法**：Setup → MENU 3 → BEEP → **OFF**。不影响任何测量与软件功能。
 </details>
 
 <details>
-<summary><b>为什么和 Keysight 官方软件不能同时开？</b></summary>
+<summary><b>软件显示 12.628，表上是 0.012，差了 1000 倍？</b></summary>
 
-串口独占，同一个 COM 口只能被一个程序打开。
+早期版本的单位按读数大小自动换前缀。v1.4.5 起改为**跟随量程**，
+电阻 30 Ω 挡显示 `0.012628 Ω`，与表盘一致。详见 [docs/units.md](docs/units.md)。
 </details>
 
 <details>
-<summary><b>长时间记录会断吗？</b></summary>
+<summary><b>副显示一直是 0 或 OL？</b></summary>
 
-主要受万用表自动关机（APO，默认 10 分钟）影响。进 Setup → MENU 3 → APO 调大或禁用。
+副显示读的是表盘第二行。若表上第二行本身是 0 / OL，软件也会照搬。
+部分挡位（电阻、二极管）不支持 `CONF? @2`，此时软件按电压 V 显示。
+</details>
+
+<details>
+<summary><b>为什么不能和官方软件同时开？</b></summary>
+
+COM 口独占。另一个程序占着端口时，本软件会提示"万用表无响应"。
 </details>
 
 ---
 
 ## 故障排查
 
-| 现象 | 可能原因 | 处理 |
+| 现象 | 原因 | 处理 |
 |---|---|---|
-| 设备管理器显示"PL2303HXA已停产" | 驱动太新，拒绝老芯片 | 降级到 3.3.2.102，见 [docs/driver.md](docs/driver.md) |
-| 有 COM 口但连接超时 | 波特率/数据位/校验不匹配 | 软件会自动尝试，也可在表内 Setup → MENU 4 固定参数 |
-| 读数一直是 0 | 红外未对准 / 表处于保持模式 | 重新对准，检查表盘 HOLD |
-| 曲线不更新 | 切档后自动重置属正常 | 观察状态栏"曲线已重置"提示 |
-| 导出 Excel 失败 | 文件被 Excel 占用 | 关闭已打开的同名文件 |
-| 连接后表持续「滴滴」响 | 表每收到一条命令都会蜂鸣 | Setup → MENU 3 → BEEP → **OFF** |
-| 程序被杀毒软件删除 | PyInstaller 产物误报 | 加白名单，或用源码运行 |
-| 双击 exe 无反应 | 只拷了 exe，缺 `_internal` | 整个文件夹一起拷贝 |
-
----
-
-## 代码结构
-
-```
-u12xx-multimeter-monitor/
-├── src/
-│   ├── U1270_Monitor.py    主程序：tkinter 界面 + 串口采集 + 绘图 + 导出
-│   ├── core.py             纯函数：安全色分级（可独立单测）
-│   └── icon.ico            应用图标
-├── tests/
-│   ├── test_safety_level.py        114 个边界测试
-│   └── test_compatibility_docs.py  6 个文档一致性测试
-├── docs/
-│   ├── compatibility.md    型号兼容性矩阵与反馈模板
-│   ├── build.md            构建说明（含 32 位）
-│   ├── driver.md           PL2303 驱动降级步骤
-│   └── resources.md        配套软件与固件说明（SHA-256）
-├── build-*.bat / *.sh      一键构建脚本
-├── check.bat / check.sh    本地检查（等价于 CI）
-└── NOTICE                  版权与使用条款
-```
-
-**数据流**：串口线程采样 → 队列 → 主线程更新界面/曲线 → 可选写 CSV。
-
-更详细的线程模型、握手时序、采样循环与状态机见 **[docs/architecture.md](docs/architecture.md)**（含 Mermaid 时序图）。
-同类项目、可复用的协议发现与许可证说明见 **[docs/prior-art.md](docs/prior-art.md)**。
+| 找不到串口 | 驱动未装 / 线未插 | 装 `ser2pl.inf`，拔插 USB |
+| 有串口但连不上 | 波特率/校验不符 | 软件会自动尝试 9600/19200 × 8/7 位 × N/E/O |
+| 连上但无读数 | 红外未对准 / 表休眠 | 对准线夹 1 cm，按任意键唤醒 |
+| 读数跳变剧烈 | 挡位切换瞬间 | 正常，曲线会自动重置 |
+| 状态一直"表返回…" | 表返回 OL/---- | 表笔开路或超量程 |
+| 程序被误报病毒 | PyInstaller 产物 | 加白名单，或用源码运行 |
 
 ---
 
 ## 开发与构建
 
-```bash
-# 本地检查（语法 + 120 个测试 + ruff）
-check.bat            # Windows
-./check.sh           # Linux / macOS
+### 从源码运行
 
-# 构建
-build-win64.bat      # 64 位
-build-win32.bat      # 32 位
+```bat
+pip install -r requirements.txt
+python src/U1270_Monitor.py
 ```
 
-| 依赖 | 版本 |
+### 测试
+
+```bat
+check.bat            :: Windows
+./check.sh           :: Linux / macOS
+```
+
+### 打包（Windows）
+
+```bat
+pyinstaller --noconfirm --clean --onedir --windowed --name U12xx_Monitor ^
+  --icon src\icon.ico --add-data "src\icon.ico;." ^
+  --distpath dist --workpath build --specpath build src\U1270_Monitor.py
+```
+
+> 必须用 `--onedir`：`--onefile` 在本项目依赖下解包会失败。
+
+---
+
+## 文档导航
+
+| 文件 | 内容 |
 |---|---|
-| Python | 3.9+ |
-| pyserial | ≥ 3.5 |
-| openpyxl | ≥ 3.1 |
-| pytest（开发） | ≥ 8.0 |
+| [docs/units.md](docs/units.md) | 单位与量程同步原理、不同步原因、映射表 |
+| [docs/report-v1.4.5.md](docs/report-v1.4.5.md) | v1.4.5 工作报告：问题、根因、验证数据 |
+| [docs/open-source-notes.md](docs/open-source-notes.md) | 参考过的开源项目与许可边界 |
+| [docs/compatibility.md](docs/compatibility.md) | 型号兼容矩阵与反馈模板 |
+| [docs/architecture.md](docs/architecture.md) | 模块划分与数据流 |
+| [docs/driver.md](docs/driver.md) | PL2303 驱动安装与排障 |
+| [docs/build.md](docs/build.md) | 构建细节 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
 
 ---
 
 ## 路线图
 
-- [x] 自动识别档位与量程
+- [x] 主读数采集与曲线
+- [x] 自动识别挡位
 - [x] ISO 3864 安全配色
-- [x] CSV / Excel 导出
-- [x] 单元测试与文档校验（120 个）
-- [x] 深色主题与演示 GIF
-- [ ] 32 位（x86）构建 — [#7](https://github.com/wevachu/u12xx-multimeter-monitor/issues/7)
-- [ ] Windows 7 验证 — [#8](https://github.com/wevachu/u12xx-multimeter-monitor/issues/8)
-- [ ] Linux / macOS 支持 — [#4](https://github.com/wevachu/u12xx-multimeter-monitor/issues/4)
-- [ ] 型号兼容性矩阵补全 — [#10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)
-- [ ] **读取副显示（`FETC? @2`）** — 社区验证可行，见 [docs/prior-art.md](docs/prior-art.md)
-- [ ] **显示电池电压（`SYST:BATT?`）**
-- [ ] 用 `FETC?` 替代 `READ?` 提升采样率
-- [ ] `STAT?` 状态位解析（HOLD / AUTO / 量程）
-- [ ] 长时间记录按小时分段
-- [ ] 界面多语言
+- [x] CSV 记录 + Excel 导出
+- [x] 副显示（`FETC? @2`）
+- [x] 电量显示
+- [x] 单位跟随表盘量程
+- [ ] `STAT?` 状态位解析（HOLD/AUTO/量程）
+- [ ] 主/副显示同图双序列
+- [ ] 更多型号实测反馈
 
 ---
 
 ## 参与贡献
 
-**零门槛**
+1. Fork → 新建分支 → 提交
+2. 跑 `check.bat`，测试必须全绿
+3. 提 PR，说明改动动机与验证方式
 
-- 用你的万用表测一次，把结果贴到 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)
-- 补充界面截图到 `docs/`
-- 校对中英文文档
-- 报告 bug（附系统版本、驱动版本、现象截图）
-
-**写代码**
-
-1. Fork → 建分支 → 改代码
-2. 本地跑 `check.bat`，确保 120 个测试全过
-3. 提 PR，按模板填写
-
-详见 [CONTRIBUTING.md](CONTRIBUTING.md)（含维护者审核清单）。
+手里有其他型号的 U12xx？按 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10) 模板反馈一行结果即可。
 
 ---
 
-## 贡献者
+## 版权与致谢
 
-| 贡献者 | 贡献 |
-|---|---|
-| [@wevachu](https://github.com/wevachu) | 项目发起、界面、串口协议、文档 |
-| [@flaviomartil](https://github.com/flaviomartil) | 拆分 `core.py` 并补 114 个单测（#6）；Win7 兼容性报告（#12）；兼容性反馈模板与文档校验（#13） |
-| [@Divyanshgupta2580](https://github.com/Divyanshgupta2580) | 英文 README 校对（#5） |
+**作者**：wevachu（朱乔乔） · 1107672@qq.com · <https://wevachu.com>
+**协作**：DeepSeek（界面与工程实现）
+**特别贡献**：Flávio Martil ([@flaviomartil](https://github.com/flaviomartil))、Divyansh Gupta ([@Divyanshgupta2580](https://github.com/Divyanshgupta2580))
 
-> 深度求索（DeepSeek）在开发过程中提供了协作支持，见软件「关于」窗口。
+本项目为原创实现，**未拷贝任何 GPL 代码**；参考过的开源项目与许可边界见
+[docs/open-source-notes.md](docs/open-source-notes.md)。
 
----
+### 授权
 
-## 版权与授权
-
-**Copyright © 2026 wevachu** · <https://wevachu.com> · 1107672@qq.com
-
-- 所有源文件、脚本、文档头部均带作者与版权声明，**请勿移除**
-- Fork、二次开发、再分发必须保留署名，不得声称原创
-- **禁止未授权的商业售卖**（平台售卖、二次销售、付费分发、SaaS）
-- 完整条款见 [NOTICE](NOTICE)
-
-许可证：[MIT](LICENSE)（署名受保护；MIT 本身允许商业使用，上述售卖限制为作者意愿声明）。
-
-## 免责声明
-
-本软件仅用于辅助显示与记录，**不能替代万用表本身的安全判断**。
-高压测量存在电击与设备损坏风险，请遵守仪器说明书与 IEC 61010 等安全规范。
+MIT License。允许个人学习、研究、非商业用途的复制与修改，须保留作者署名；
+**禁止未经授权的商业售卖**（平台售卖、二次销售、付费分发、SaaS 提供）。
+完整条款见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 ---
 
-<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
-<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>
+<div align="center">
+
+如果这个项目帮你省了时间，欢迎点个 ⭐
+
+</div>

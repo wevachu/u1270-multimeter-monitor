@@ -40,6 +40,8 @@ light UI, no safety grading, and no ready-to-use Excel output. This project does
 
 **Measure & display**
 - **Secondary display** — reads the meter's second line via `FETC? @2`
+- **Units follow the meter's range** — 30 Ω range shows `0.012628 Ω`, not 12.6 mΩ
+  (see [docs/units.md](docs/units.md))
 - **Battery level** — `SYST:BATT?`
 - Auto function detection — polls `CONF?`, follows the rotary switch (function / range / unit)
 - Automatic unit scaling (pF–mF, µV–kV, mΩ–MΩ, nA–kA)
