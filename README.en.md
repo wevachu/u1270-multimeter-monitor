@@ -234,6 +234,9 @@ NOTICE                  copyright and usage terms
 Threading model, handshake sequence and state machine:
 **[docs/architecture.md](docs/architecture.md)** (Mermaid diagrams).
 
+Related projects, reusable protocol findings and licence notes:
+**[docs/prior-art.md](docs/prior-art.md)**.
+
 ---
 
 ## Development

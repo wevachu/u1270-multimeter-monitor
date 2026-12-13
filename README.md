@@ -320,6 +320,7 @@ u1270-multimeter-monitor/
 **数据流**：串口线程采样 → 队列 → 主线程更新界面/曲线 → 可选写 CSV。
 
 更详细的线程模型、握手时序、采样循环与状态机见 **[docs/architecture.md](docs/architecture.md)**（含 Mermaid 时序图）。
+同类项目、可复用的协议发现与许可证说明见 **[docs/prior-art.md](docs/prior-art.md)**。
 
 ---
 
@@ -355,6 +356,10 @@ build-win32.bat      # 32 位
 - [ ] Windows 7 验证 — [#8](https://github.com/wevachu/u1270-multimeter-monitor/issues/8)
 - [ ] Linux / macOS 支持 — [#4](https://github.com/wevachu/u1270-multimeter-monitor/issues/4)
 - [ ] 型号兼容性矩阵补全 — [#10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
+- [ ] **读取副显示（`FETC? @2`）** — 社区验证可行，见 [docs/prior-art.md](docs/prior-art.md)
+- [ ] **显示电池电压（`SYST:BATT?`）**
+- [ ] 用 `FETC?` 替代 `READ?` 提升采样率
+- [ ] `STAT?` 状态位解析（HOLD / AUTO / 量程）
 - [ ] 长时间记录按小时分段
 - [ ] 界面多语言
 
