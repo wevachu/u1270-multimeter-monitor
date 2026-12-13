@@ -171,6 +171,18 @@ docs/                  截图、驱动说明、兼容性矩阵
 | [@Divyanshgupta2580](https://github.com/Divyanshgupta2580) | 英文 README 校对（PR #5） |
 | [@flaviomartil](https://github.com/flaviomartil) | 拆分 `core.py` + 114 个单元测试（PR #6） |
 
+## 版权与授权
+
+**Copyright © 2026 wevachu** · https://wevachu.com · 1107672@qq.com
+
+- 源码文件头部均带作者与版权声明，**请勿移除**
+- 二次开发、fork、再分发时必须保留署名，不得声称原创
+- **禁止未经授权的商业售卖**（平台售卖、二次销售、付费分发、SaaS）
+- 完整条款见 [NOTICE](NOTICE)
+
+> ⚠️ 当前 LICENSE 为 MIT，MIT 允许商业使用；上述"禁止售卖"目前是作者意愿声明。
+> 如需法律强制力，应更换为非商业许可证（如 PolyForm Noncommercial 1.0.0）。
+
 ## 许可证
 
 [MIT](LICENSE)

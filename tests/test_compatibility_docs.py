@@ -1,3 +1,12 @@
+# -*- coding: utf-8 -*-
+# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
+#
+# 本文件为该项目原创源码，著作权归作者 wevachu 所有。
+# 允许个人学习、研究与非商业用途的复制和修改，须保留本声明与作者署名；
+# 任何商业用途（包括但不限于平台售卖、二次销售、付费分发、SaaS 提供）
+# 必须事先取得作者书面授权。
+
 """Compatibility docs / feedback template tests (issue #10).
 
 Issue #10 collects real per-model test results to fill

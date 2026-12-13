@@ -1,6 +1,15 @@
 # -*- coding: utf-8 -*-
+# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
+#
+# 本文件为该项目原创源码，著作权归作者 wevachu 所有。
+# 允许个人学习、研究与非商业用途的复制和修改，须保留本声明与作者署名；
+# 任何商业用途（包括但不限于平台售卖、二次销售、付费分发、SaaS 提供）
+# 必须事先取得作者书面授权。
+
+# -*- coding: utf-8 -*-
 """U1273A 上位机 v3 - 数据采集（深色简洁界面）"""
-import os, csv, json, time, threading, queue, datetime
+import os, sys, csv, json, time, threading, queue, datetime
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import serial
@@ -280,7 +289,7 @@ class MeterApp:
                      values=["N", "E", "O"]).pack(side="left", padx=(0, 8))
         self.btn_conn = self._btn(top, "连接", self.toggle_connect, "primary")
         self.btn_conn.pack(side="left", padx=8)
-        self.lbl_ident = tk.Label(top, text="未连接", bg=C["bg"], fg=C["muted"], font=(FONT, 9))
+        self.lbl_ident = tk.Label(top, text="未连接", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
         self.lbl_ident.pack(side="left", padx=8)
         self.theme_btn = self._btn(
             top, "☀ 浅色" if self.theme == "dark" else "🌙 深色", self.toggle_theme)
@@ -307,59 +316,66 @@ class MeterApp:
         tk.Checkbutton(head, text="安全配色", variable=self.safety_var,
                        bg=C["card"], fg=C["muted"], selectcolor=C["card2"],
                        activebackground=C["card"], activeforeground=C["text"],
-                       font=(FONT, 8), bd=0, highlightthickness=0, padx=0,
-                       command=self._toggle_safety).pack(side="right")
+                       font=(FONT, 9), bd=0, highlightthickness=0, padx=0,
+                       takefocus=0, command=self._toggle_safety).pack(side="right")
 
         self.auto_var = tk.BooleanVar(value=True)
-        tk.Checkbutton(head, text="自动识别", variable=self.auto_var,
+        tk.Checkbutton(head, text="自动识别挡位", variable=self.auto_var,
                        bg=C["card"], fg=C["muted"], selectcolor=C["card2"],
                        activebackground=C["card"], activeforeground=C["text"],
-                       font=(FONT, 8), bd=0, highlightthickness=0, padx=0,
-                       ).pack(side="right", padx=(0, 8))
+                       font=(FONT, 9), bd=0, highlightthickness=0, padx=0,
+                       takefocus=0).pack(side="right", padx=(0, 8))
 
         self.func_var = tk.StringVar(value="直流电压（V）")
         crow = tk.Frame(f, bg=C["card"])
         crow.pack(fill="x")
         self.func_cb = ttk.Combobox(crow, textvariable=self.func_var, state="readonly",
+                                    width=13,
                                     values=[f"{n}（{u}）" for _, n, u in FUNCS])
-        self.func_cb.pack(side="left", fill="x", expand=True)
-        self.range_lbl = tk.Label(crow, text="", bg=C["card"], fg=C["accent"], font=(FONT, 8))
-        self.range_lbl.pack(side="right", padx=(6, 0))
+        self.range_lbl = tk.Label(crow, text="", bg=C["card"], fg=C["muted"], font=(FONT, 8))
+        self.range_lbl.pack(side="right", padx=(4, 0))
+        self.func_cb.pack(side="left")
 
         # 读数卡
         o2, v = self._card(left)
-        o2.pack(fill="x", pady=8)
+        o2.pack(fill="both", expand=True, pady=8)
         self.val_canvas = tk.Canvas(v, bg=C["card"], height=38, highlightthickness=0)
-        self.val_canvas.pack(fill="x")
+        self.val_canvas.pack(fill="both", expand=True)
         self.val_canvas.bind("<Configure>", lambda e: self._draw_value())
         self.unit_lbl = tk.Label(v, text="V", bg=C["card"], fg=C["muted"], font=(FONT, 10))
         self.unit_lbl.pack()
 
-        sub = tk.Frame(v, bg=C["card"])
-        sub.pack(fill="x", pady=(4, 0))
-        tk.Label(sub, text="副显示", bg=C["card"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
-        self.sub_var = tk.StringVar(value="平均值")
-        ttk.Combobox(sub, textvariable=self.sub_var, width=8, state="readonly",
-                     values=["平均值", "最大值", "最小值", "相对值", "无"]).pack(side="left", padx=6)
-        self.sub_val = tk.Label(sub, text="—", bg=C["card"], fg=C["accent"], font=(FONT, 12))
-        self.sub_val.pack(side="right")
+        # 副显示 / 显示位数：网格对齐，两行控件左边缘一致
+        info = tk.Frame(v, bg=C["card"])
+        info.pack(fill="x", pady=(4, 0))
+        info.columnconfigure(0, minsize=58)
+        info.columnconfigure(1, minsize=56)
 
-        # 显示位数与置零/清基准同一行
-        digs = tk.Frame(v, bg=C["card"])
-        digs.pack(fill="x", pady=(4, 0))
-        tk.Label(digs, text="显示位数", bg=C["card"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
+        tk.Label(info, text="副显示", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 9), anchor="w").grid(row=0, column=0, sticky="w")
+        self.sub_var = tk.StringVar(value="平均")
+        ttk.Combobox(info, textvariable=self.sub_var, width=4, state="readonly",
+                     values=["平均", "最大", "最小", "相对", "无"]).grid(
+            row=0, column=1, sticky="w", pady=1)
+        self.sub_val = tk.Label(info, text="—", bg=C["card"], fg=C["accent"], font=(FONT, 11))
+        self.sub_val.grid(row=0, column=2, sticky="e")
+
+        tk.Label(info, text="显示位数", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 9), anchor="w").grid(row=1, column=0, sticky="w", pady=(3, 0))
         self.digits_var = tk.StringVar(value="自动")
-        dcb = ttk.Combobox(digs, textvariable=self.digits_var, width=4, state="readonly",
+        dcb = ttk.Combobox(info, textvariable=self.digits_var, width=4, state="readonly",
                            values=["自动", "3", "4", "5", "6", "7"])
-        dcb.pack(side="left", padx=5)
+        dcb.grid(row=1, column=1, sticky="w", pady=(3, 0))
         dcb.bind("<<ComboboxSelected>>", lambda e: self._refresh_display())
 
-        b_clear = self._btn(digs, "清除基准", self.clear_base)
-        b_clear.config(padx=7, pady=3)
-        b_clear.pack(side="right")
-        b_zero = self._btn(digs, "置零", self.set_base)
+        btns = tk.Frame(info, bg=C["card"])
+        btns.grid(row=1, column=2, sticky="e", pady=(3, 0))
+        b_zero = self._btn(btns, "置零", self.set_base)
         b_zero.config(padx=7, pady=3)
-        b_zero.pack(side="right", padx=(0, 5))
+        b_zero.pack(side="left")
+        b_clear = self._btn(btns, "清除基准", self.clear_base)
+        b_clear.config(padx=7, pady=3)
+        b_clear.pack(side="left", padx=(4, 0))
 
         # 统计卡
         o3, s = self._card(left, "统计")
@@ -371,10 +387,10 @@ class MeterApp:
                                         ("avg", "平均"), ("n", "样本")]):
             row_i, col = i // 2, (i % 2) * 2
             tk.Label(sg, text=label, bg=C["card"], fg=C["muted"],
-                     font=(FONT, 8)).grid(row=row_i, column=col, sticky="w", pady=1)
+                     font=(FONT, 9)).grid(row=row_i, column=col, sticky="w", pady=1)
             var = tk.StringVar(value="—")
             tk.Label(sg, textvariable=var, bg=C["card"], fg=C["text"],
-                     font=(FONT, 8)).grid(row=row_i, column=col + 1, sticky="e", padx=(0, 12))
+                     font=(FONT, 9)).grid(row=row_i, column=col + 1, sticky="e", padx=(0, 12))
             self.stat_vars[k] = var
         sg.columnconfigure(1, weight=1)
         sg.columnconfigure(3, weight=1)
@@ -404,6 +420,26 @@ class MeterApp:
         right.pack(side="left", fill="both", expand=True)
         o5, ch = self._card(right, "趋势")
         o5.pack(fill="both", expand=True)
+
+        # 记录控制条：贴在图表卡片内部底部
+        rec = tk.Frame(ch, bg=C["card"])
+        rec.pack(fill="x", side="bottom", pady=(8, 0))
+
+        tk.Label(rec, text="间隔(ms)", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 8)).pack(side="left")
+        self.interval_var = tk.StringVar(value="1000")
+        ttk.Spinbox(rec, from_=100, to=60000, increment=100, width=5,
+                    textvariable=self.interval_var).pack(side="left", padx=5)
+        self.btn_log = self._btn(rec, "开始记录", self.toggle_log, "primary")
+        self.btn_log.config(padx=9, pady=4)
+        self.btn_log.pack(side="left", padx=(6, 0))
+        b_clear = self._btn(rec, "清空", self.clear); b_clear.config(padx=9, pady=4)
+        b_clear.pack(side="left", padx=5)
+        b_xls = self._btn(rec, "导出 Excel", self.export_excel); b_xls.config(padx=9, pady=4)
+        b_xls.pack(side="left")
+        self.lbl_file = tk.Label(rec, text="未记录", bg=C["card"], fg=C["muted"], font=(FONT, 8))
+        self.lbl_file.pack(side="left", padx=8)
+
         self.canvas = tk.Canvas(ch, bg=C["card"], highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda e: self.redraw())
@@ -416,22 +452,11 @@ class MeterApp:
         row = tk.Frame(bar, bg=C["bg"])
         row.pack(fill="x", padx=12, pady=(0, 6))
 
-        tk.Label(row, text="间隔(ms)", bg=C["bg"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
-        self.interval_var = tk.StringVar(value="1000")
-        ttk.Spinbox(row, from_=100, to=60000, increment=100, width=6,
-                    textvariable=self.interval_var).pack(side="left", padx=6)
-        self.btn_log = self._btn(row, "开始记录", self.toggle_log, "primary")
-        self.btn_log.pack(side="left", padx=(8, 0))
-        self._btn(row, "清空", self.clear).pack(side="left", padx=6)
-        self._btn(row, "导出 Excel", self.export_excel).pack(side="left")
-        self.lbl_file = tk.Label(row, text="未记录", bg=C["bg"], fg=C["muted"], font=(FONT, 9))
-        self.lbl_file.pack(side="left", padx=10)
-
-        tk.Label(row, text=f"v{APP_VERSION}", bg=C["bg"], fg=C["muted"],
-                 font=(FONT, 8), anchor="e").pack(side="right", padx=(10, 0))
+        tk.Label(row, text=f"v{APP_VERSION} · 开发者 {APP_AUTHOR} · 协作 {APP_COOP} · {APP_SITE}",
+                 bg=C["bg"], fg=C["muted"], font=(FONT, 9), anchor="e").pack(side="right", padx=(8, 0))
         self.status = tk.StringVar(value="就绪")
         tk.Label(row, textvariable=self.status, bg=C["bg"], fg=C["muted"],
-                 font=(FONT, 8), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 0))
+                 font=(FONT, 9), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 0))
 
     def toggle_theme(self):
         self.theme = "light" if self.theme == "dark" else "dark"
@@ -460,6 +485,10 @@ class MeterApp:
     def show_about(self):
         w = tk.Toplevel(self.root)
         w.title("关于")
+        try:
+            w.iconbitmap(_resource_path("icon.ico"))
+        except Exception:
+            pass
         w.configure(bg=C["card"])
         w.resizable(False, False)
         w.transient(self.root)
@@ -467,11 +496,11 @@ class MeterApp:
             w.grab_set()
         except Exception:
             pass
-        pad = 22
+        pad = 14
         tk.Label(w, text=APP_NAME, bg=C["card"], fg=C["text"],
-                 font=(FONT, 13, "bold")).pack(anchor="w", padx=pad, pady=(pad, 2))
+                 font=(FONT, 12, "bold")).pack(anchor="w", padx=pad, pady=(pad, 1))
         tk.Label(w, text=f"{APP_SUB}　|　版本 v{APP_VERSION}", bg=C["card"], fg=C["muted"],
-                 font=(FONT, 9)).pack(anchor="w", padx=pad, pady=(0, 12))
+                 font=(FONT, 8)).pack(anchor="w", padx=pad, pady=(0, 8))
 
         rows = [
             ("适用型号", "Agilent / Keysight U1272A、U1273A（U1270 系列手持万用表）"),
@@ -486,35 +515,34 @@ class MeterApp:
         box = tk.Frame(w, bg=C["card"])
         box.pack(fill="x", padx=pad)
         for i, (k, v) in enumerate(rows):
-            tk.Label(box, text=k, bg=C["card"], fg=C["muted"], font=(FONT, 9),
-                     width=8, anchor="w").grid(row=i, column=0, sticky="nw", pady=3)
-            tk.Label(box, text=v, bg=C["card"], fg=C["text"], font=(FONT, 9),
-                     justify="left", wraplength=400, anchor="w").grid(
-                row=i, column=1, sticky="w", pady=3)
+            tk.Label(box, text=k, bg=C["card"], fg=C["muted"], font=(FONT, 8),
+                     width=7, anchor="w").grid(row=i, column=0, sticky="nw", pady=2)
+            tk.Label(box, text=v, bg=C["card"], fg=C["text"], font=(FONT, 8),
+                     justify="left", wraplength=340, anchor="w").grid(
+                row=i, column=1, sticky="w", pady=2)
 
-        tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(14, 10))
-        tk.Label(w, text=f"开发者：{APP_AUTHOR}", bg=C["card"], fg=C["text"],
-                 font=(FONT, 9)).pack(anchor="w", padx=pad)
-        tk.Label(w, text=f"协作：{APP_COOP}", bg=C["card"], fg=C["muted"],
-                 font=(FONT, 9)).pack(anchor="w", padx=pad)
-        tk.Label(w, text=f"邮箱：{APP_EMAIL}", bg=C["card"], fg=C["muted"],
-                 font=(FONT, 9)).pack(anchor="w", padx=pad)
-        link = tk.Label(w, text=f"网站：{APP_SITE}", bg=C["card"], fg=C["accent"],
-                        font=(FONT, 9, "underline"), cursor="hand2")
-        link.pack(anchor="w", padx=pad, pady=(0, 10))
+        tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(8, 6))
+        tk.Label(w, text=f"开发者：{APP_AUTHOR}　·　协作：{APP_COOP}", bg=C["card"],
+                 fg=C["text"], font=(FONT, 8)).pack(anchor="w", padx=pad)
+
+        contact = tk.Frame(w, bg=C["card"])
+        contact.pack(fill="x", padx=pad, pady=(0, 6))
+        tk.Label(contact, text=f"邮箱：{APP_EMAIL}", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 8)).pack(side="left")
+        tk.Label(contact, text="　·　", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 8)).pack(side="left")
+        link = tk.Label(contact, text=f"网站：{APP_SITE}", bg=C["card"], fg=C["accent"],
+                        font=(FONT, 8), cursor="hand2")
+        link.pack(side="left")
         link.bind("<Button-1>", lambda e: self._open_site())
 
-        tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(4, 8))
-        tk.Label(w, text="特别贡献 / Special Thanks", bg=C["card"], fg=C["text"],
-                 font=(FONT, 9, "bold")).pack(anchor="w", padx=pad)
-        for name, handle in [("Flávio Martil", "@flaviomartil"),
-                             ("Divyansh Gupta", "@Divyanshgupta2580")]:
-            tk.Label(w, text=f"{name}  ({handle})", bg=C["card"], fg=C["muted"],
-                     font=(FONT, 9)).pack(anchor="w", padx=pad)
-        tk.Label(w, text="感谢他们帮助完善了这个项目 ❤", bg=C["card"], fg=C["muted"],
-                 font=(FONT, 8)).pack(anchor="w", padx=pad, pady=(2, 12))
+        tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(2, 6))
+        tk.Label(w, text="特别贡献", bg=C["card"], fg=C["text"],
+                 font=(FONT, 8, "bold")).pack(anchor="w", padx=pad)
+        tk.Label(w, text="Flávio Martil (@flaviomartil)　·　Divyansh Gupta (@Divyanshgupta2580)",
+                 bg=C["card"], fg=C["muted"], font=(FONT, 8)).pack(anchor="w", padx=pad, pady=(0, 8))
 
-        self._btn(w, "关闭", w.destroy, "primary").pack(anchor="e", padx=pad, pady=(0, pad))
+        self._btn(w, "关闭", w.destroy, "primary").pack(anchor="e", padx=pad, pady=(0, 10))
 
         w.update_idletasks()
         x = self.root.winfo_rootx() + (self.root.winfo_width() - w.winfo_width()) // 2
@@ -856,8 +884,10 @@ class MeterApp:
             for _ in range(60):
                 kind, payload = self.q.get_nowait()
                 if kind == "connected":
-                    self.lbl_ident.config(text=payload)
-                    self.status.set("已连接｜" + payload)
+                    parts = [x.strip() for x in payload.split(",")]
+                    short = " · ".join(parts[1:]) if len(parts) >= 4 else payload
+                    self.lbl_ident.config(text=short)
+                    self.status.set("已连接 " + (parts[1] if len(parts) >= 2 else ""))
                     self.start_acq()
                 elif kind == "sample":
                     self._on_sample(*payload)
@@ -974,11 +1004,11 @@ class MeterApp:
         mode = self.sub_var.get()
         if mode == "无":
             self.sub_val.config(text="—")
-        elif mode == "平均值":
+        elif mode == "平均":
             self.sub_val.config(text=self.fmt_num(sum(self.values)/len(self.values) * self.unit_factor))
-        elif mode == "最大值":
+        elif mode == "最大":
             self.sub_val.config(text=self.fmt_num(max(self.values) * self.unit_factor))
-        elif mode == "最小值":
+        elif mode == "最小":
             self.sub_val.config(text=self.fmt_num(min(self.values) * self.unit_factor))
         else:
             self.sub_val.config(
@@ -1107,8 +1137,18 @@ class MeterApp:
                       font=(FONT, 8), fill=C["muted"])
 
 
+def _resource_path(name):
+    """源码运行 / PyInstaller 打包后都能找到资源"""
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, name)
+
+
 def main():
     root = tk.Tk()
+    try:
+        root.iconbitmap(_resource_path("icon.ico"))
+    except Exception:
+        pass
     app = MeterApp(root)
     app._style_ttk()
     root.protocol("WM_DELETE_WINDOW", lambda: (app.disconnect(), root.destroy()))
