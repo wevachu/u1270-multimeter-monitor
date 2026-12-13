@@ -44,11 +44,17 @@
 
 ## 截图
 
-**深色 / 浅色主题切换**
+**深色主题（默认）**
+
+![深色界面](docs/screenshot.png)
+
+**浅色主题**
+
+![浅色界面](docs/screenshot-light.png)
+
+**主题切换演示**
 
 ![主题切换](docs/demo.gif)
-
-![界面](docs/screenshot.png)
 
 ![ISO 3864 安全色](docs/safety-colors.png)
 

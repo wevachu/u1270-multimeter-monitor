@@ -40,11 +40,17 @@ See [docs/compatibility.md](docs/compatibility.md) for the full matrix and how t
 
 ## Screenshots
 
-**Light / dark theme switching**
+**Dark theme (default)**
+
+![Dark UI](docs/screenshot.png)
+
+**Light theme**
+
+![Light UI](docs/screenshot-light.png)
+
+**Theme switching**
 
 ![Theme switching](docs/demo.gif)
-
-![UI](docs/screenshot.png)
 
 ![ISO 3864 palette](docs/safety-colors.png)
 
@@ -155,3 +161,8 @@ Contributions of any size are welcome — even "I tested it on my meter" is valu
 
 This tool is for convenience only and **must not replace the instrument's own safety limits**.
 High-voltage measurement is hazardous; follow the meter's manual and IEC 61010.
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>

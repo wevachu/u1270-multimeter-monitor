@@ -85,3 +85,8 @@ python3.8 -m py_compile src/U1270_Monitor.py src/core.py
 - **兼容性结论**：代码层面兼容 Python 3.8（已静态检查）；Win7 实机运行待验证
 - **部署成功率**：未在 Windows 7 实机验证，无法给出成功率数值（取决于目标机器的 VC++/.NET 运行库是否齐全，须实测后才能评估）
 - **建议**：在部署前确认目标机器已安装 VC++ 运行库和 .NET Framework，并使用 PyInstaller 5.x 进行 onedir 构建
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>

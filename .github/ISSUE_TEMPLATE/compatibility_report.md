@@ -38,3 +38,8 @@ labels: compatibility
 
 **截图**
 <!-- 可选：不同档位的界面截图 -->
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>

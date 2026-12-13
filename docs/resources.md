@@ -85,3 +85,8 @@ Get-FileHash .\KeysightHandheldMeterLogger_3_1_51130_01.zip -Algorithm SHA256
 ```bash
 sha256sum KeysightHandheldMeterLogger_3_1_51130_01.zip
 ```
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>

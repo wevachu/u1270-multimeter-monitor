@@ -63,3 +63,8 @@ PyInstaller 产物常被误报。加白名单，或用 `--onedir` 后对目录�
 
 **Q: 能不能做出 Windows 7 版本？**
 可以，但要用 **Python 3.8** 构建（3.9+ 不支持 Win7），见 Issue #8。
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>

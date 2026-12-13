@@ -1,3 +1,6 @@
+# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
+# 禁止未授权的商业售卖；转载请注明作者。
 # 用法：把本文件复制到 .github/workflows/ci.yml 即可启用 GitHub Actions。
 # （通过网页或带 workflow 权限的令牌提交，命令行令牌默认没有该权限）
 

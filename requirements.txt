@@ -1,2 +1,5 @@
+# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
+# 禁止未授权的商业售卖；转载请注明作者。
 pyserial>=3.5
 openpyxl>=3.1

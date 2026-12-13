@@ -33,3 +33,8 @@
 - Keysight / Agilent 官方软件与本项目无关
 - 第三方串口驱动（Prolific）自身的问题
 - 万用表硬件的安全问题（请参考仪器说明书与 IEC 61010）
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>

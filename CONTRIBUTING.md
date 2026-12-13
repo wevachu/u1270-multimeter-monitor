@@ -60,3 +60,8 @@ git push origin feat/your-feature
 ## 安全
 
 发现安全问题请勿公开提 Issue，见 [SECURITY.md](SECURITY.md)。
+
+---
+
+<sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
+<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>
