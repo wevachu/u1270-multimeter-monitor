@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================
-rem  安捷伦 / 是德 U1270 系列万用表上位机软件
+rem  安捷伦 / 是德 手持万用表上位机数据采集软件
 rem  Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 rem
 rem  本文件为该项目原创脚本，著作权归作者 wevachu 所有。
@@ -77,20 +77,20 @@ if errorlevel 1 (
 rem ---- 4) 打包 ----
 echo [4/4] PyInstaller 打包（onedir）...
 if exist build rmdir /s /q build
-if exist dist\U1270_Monitor rmdir /s /q "dist\U1270_Monitor"
+if exist dist\U12xx_Monitor rmdir /s /q "dist\U12xx_Monitor"
 %PY% -m PyInstaller --noconfirm --clean --onedir --windowed ^
-    --name U1270_Monitor ^
+    --name U12xx_Monitor ^
     --distpath dist --workpath build --specpath build ^
-    src\U1270_Monitor.py
+    src\U12xx_Monitor.py
 if errorlevel 1 (
     echo [ERROR] 打包失败
     exit /b 1
 )
 
 rem ---- 压缩 ----
-set "ZIP=U1270-Monitor-%ARCH%.zip"
+set "ZIP=U12xx-Monitor-%ARCH%.zip"
 if exist "%ZIP%" del /q "%ZIP%"
-powershell -NoProfile -Command "Compress-Archive -Path 'dist\U1270_Monitor\*' -DestinationPath '%ZIP%' -CompressionLevel Optimal"
+powershell -NoProfile -Command "Compress-Archive -Path 'dist\U12xx_Monitor\*' -DestinationPath '%ZIP%' -CompressionLevel Optimal"
 if errorlevel 1 (
     echo [ERROR] 压缩失败
     exit /b 1
@@ -99,7 +99,7 @@ if errorlevel 1 (
 echo.
 echo ============================================
 echo   完成：%ZIP%
-echo   解压后进入文件夹运行 U1270_Monitor.exe
+echo   解压后进入文件夹运行 U12xx_Monitor.exe
 echo   （_internal 目录是运行时依赖，不能只拷 exe）
 echo ============================================
 exit /b 0

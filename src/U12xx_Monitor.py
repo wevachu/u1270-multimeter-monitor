@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# 安捷伦 / 是德 手持万用表上位机数据采集软件
 # Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 #
 # 本文件为该项目原创源码，著作权归作者 wevachu 所有。
@@ -593,7 +593,7 @@ class MeterApp:
                  font=(FONT, 8)).pack(anchor="w", padx=pad, pady=(0, 8))
 
         rows = [
-            ("适用型号", "Agilent / Keysight U1272A、U1273A（U1270 系列手持万用表）"),
+            ("适用型号", "Agilent / Keysight U12xx 系列手持万用表（U1210 / U1230 / U1240 / U1250 / U1270 / U1280）"),
             ("连接方式", "IR-USB 红外电缆（U1173A）+ Prolific PL2303 串口"),
             ("通信参数", "9600 / 8 数据位 / 无校验 / 1 停止位（默认）"),
             ("参数调整", "表内 Setup → MENU 4：BAUD 9600/19200、DATA BIT 8/7、PARITY N/O/E"),

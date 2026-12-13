@@ -111,7 +111,7 @@ Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 
 ### Option 1 — prebuilt (recommended)
 
-1. Download `U1270-Monitor-vX.Y.Z-win64.zip` from [Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
+1. Download `U12xx-Monitor-vX.Y.Z-win64.zip` from [Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
 2. Extract anywhere
 3. Run the exe inside the app folder
 
@@ -123,7 +123,7 @@ Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 git clone https://github.com/wevachu/u12xx-multimeter-monitor.git
 cd u12xx-multimeter-monitor
 pip install -r requirements.txt
-python src/U1270_Monitor.py
+python src/U12xx_Monitor.py
 ```
 
 ### Option 3 — build
@@ -232,7 +232,7 @@ Meter auto power-off (APO, 10 min). Raise it in Setup → MENU 3.
 ## Project layout
 
 ```
-src/U1270_Monitor.py    tkinter UI + serial acquisition + chart + export
+src/U12xx_Monitor.py    tkinter UI + serial acquisition + chart + export
 src/core.py             pure functions: safety grading (unit-testable)
 tests/                  120 tests (safety boundaries, doc consistency)
 docs/                   compatibility, build, driver, resources

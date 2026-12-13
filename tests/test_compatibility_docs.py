@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# 安捷伦 / 是德 手持万用表上位机数据采集软件
 # Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 #
 # 本文件为该项目原创源码，著作权归作者 wevachu 所有。
@@ -99,11 +99,14 @@ def test_tested_rows_in_matrix_have_a_named_tester():
         assert tester and tester != "—", f"tested row without tester: {row}"
 
 
-def test_only_author_model_is_marked_tested_so_far():
+def test_tested_models_are_exactly_the_confirmed_ones():
     """Guard against fabricating results for untested models.
 
     Update this list only together with a real Issue #10 report and a
     matching row in the results log in docs/compatibility.md.
+
+    v1.4.5：U1271A / U1272A / U1273AX 由社区用户于 2026-12 反馈实测通过，
+    因此从"仅作者一台"放宽为下面这组白名单。
     """
     text = _read(COMPAT)
     tested = [
@@ -111,5 +114,7 @@ def test_only_author_model_is_marked_tested_so_far():
         for line in text.splitlines()
         if line.startswith("|") and "✅" in line and "已实测" in line
     ]
-    assert len(tested) == 1
-    assert "U1273A" in tested[0]
+    assert len(tested) == 4, tested
+    joined = "\n".join(tested)
+    for model in ("U1273A", "U1271A", "U1272A", "U1273AX"):
+        assert model in joined, f"missing tested model {model}"

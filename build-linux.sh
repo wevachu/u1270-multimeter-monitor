@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# 安捷伦 / 是德 手持万用表上位机数据采集软件
 # Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 #
 # 本文件为该项目原创脚本，著作权归作者 wevachu 所有。
@@ -19,8 +19,8 @@ python3 -m pip install --quiet -r requirements.txt pyinstaller pytest
 python3 -m pytest tests -q
 
 python3 -m PyInstaller --noconfirm --clean --onedir --windowed \
-  --name U1270_Monitor --distpath dist --workpath build --specpath build \
-  src/U1270_Monitor.py
+  --name U12xx_Monitor --distpath dist --workpath build --specpath build \
+  src/U12xx_Monitor.py
 
-tar -czf U1270-Monitor-linux.tar.gz -C dist U1270_Monitor
-echo "完成：U1270-Monitor-linux.tar.gz"
+tar -czf U12xx-Monitor-linux.tar.gz -C dist U12xx_Monitor
+echo "完成：U12xx-Monitor-linux.tar.gz"

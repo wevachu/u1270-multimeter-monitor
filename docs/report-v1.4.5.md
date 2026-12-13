@@ -82,7 +82,7 @@ v1.4.5 后：
 ## 四、文件改动
 
 ### 源码
-- `src/U1270_Monitor.py`
+- `src/U12xx_Monitor.py`
   - 新增 `range_value()` / `unit_from_range()` / `base_symbol()`
   - `_query()` 改为读到行结束符
   - `CONF?` 每周期查询；`FETC? @2` 每 2 周期；`SYST:BATT?` 每 600 周期

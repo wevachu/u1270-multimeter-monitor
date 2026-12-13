@@ -129,7 +129,7 @@ stateDiagram-v2
 
 | 文件 | 职责 | 依赖 |
 |---|---|---|
-| `src/U1270_Monitor.py` | 界面、串口线程、绘图、导出、设置 | tkinter / pyserial / openpyxl |
+| `src/U12xx_Monitor.py` | 界面、串口线程、绘图、导出、设置 | tkinter / pyserial / openpyxl |
 | `src/core.py` | 安全分级纯函数（可单测） | 无 |
 
 `core.py` 之所以独立，是为了让 114 个边界测试不需要显示环境、不需要串口，`pytest` 直接跑。

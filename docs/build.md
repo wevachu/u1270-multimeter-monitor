@@ -44,11 +44,11 @@ py -3.11-32 -c "import sys, platform; print(sys.version, platform.architecture()
 pip install -r requirements.txt pyinstaller pytest
 pytest tests -q
 pyinstaller --noconfirm --clean --onedir --windowed ^
-    --name U1270_Monitor --distpath dist --workpath build --specpath build ^
-    src/U1270_Monitor.py
+    --name U12xx_Monitor --distpath dist --workpath build --specpath build ^
+    src/U12xx_Monitor.py
 ```
 
-产物在 `dist/U1270_Monitor/`，压缩整个目录即可。
+产物在 `dist/U12xx_Monitor/`，压缩整个目录即可。
 
 ## 常见问题
 

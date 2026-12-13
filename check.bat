@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================
-rem  安捷伦 / 是德 U1270 系列万用表上位机软件
+rem  安捷伦 / 是德 手持万用表上位机数据采集软件
 rem  Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 rem
 rem  本文件为该项目原创脚本，著作权归作者 wevachu 所有。
@@ -32,7 +32,7 @@ if errorlevel 1 (
 )
 
 echo [2/3] 语法检查 + 单元测试...
-%PY% -m py_compile src\U1270_Monitor.py src\core.py
+%PY% -m py_compile src\U12xx_Monitor.py src\core.py
 if errorlevel 1 goto :fail
 %PY% -m pytest tests -q
 if errorlevel 1 goto :fail

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# 安捷伦 / 是德 手持万用表上位机数据采集软件
 # Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 #
 # 本文件为该项目原创源码，著作权归作者 wevachu 所有。
@@ -12,7 +12,7 @@
 运行：``python3 -m pytest tests -v``
 
 注意：只导入 ``src/core.py`` 纯函数，不导入 tkinter 主程序
-``src/U1270_Monitor.py``，因此无需显示环境 / pyserial 也可运行。
+``src/U12xx_Monitor.py``，因此无需显示环境 / pyserial 也可运行。
 
 预期值均按原实现边界推导（严格大于 ``>`` 与包含端点 ``<=`` 的
 区别正是边界用例要锁定的行为）：

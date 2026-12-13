@@ -23,7 +23,7 @@
 ### 编译检查（待在 Python 3.8 环境执行）
 本环境无 `python3.8`，未实测 `python3.8 -m py_compile`；以下命令须在 Python 3.8 环境执行后才能确认语法：
 ```
-python3.8 -m py_compile src/U1270_Monitor.py src/core.py
+python3.8 -m py_compile src/U12xx_Monitor.py src/core.py
 ```
 （仅在当前 Linux / Python 3.11 上以 `python3 -m py_compile` 做语法检查通过，不代表 Python 3.8 实测通过。）
 
@@ -42,7 +42,7 @@ python3.8 -m py_compile src/U1270_Monitor.py src/core.py
   ERROR: Python was built without a shared library, which is required by PyInstaller.
   ```
 - 需要使用 `--enable-shared` 重新编译 Python 3.8，或在实际 Windows 构建机器上使用 PyInstaller 5.x
-- 预期使用 `pyinstaller --noconfirm --onedir --windowed --name U1270_Monitor src/U1270_Monitor.py` 可成功生成 onedir 包
+- 预期使用 `pyinstaller --noconfirm --onedir --windowed --name U12xx_Monitor src/U12xx_Monitor.py` 可成功生成 onedir 包
 
 ## Windows 7 具体考量
 
@@ -53,7 +53,7 @@ python3.8 -m py_compile src/U1270_Monitor.py src/core.py
 
 ### DPI 缩放
 - 代码未设置 `SetProcessDPIAware()`，Windows 7 上可能出现 125%/150% 缩放时界面元素偏大
-- 建议在 `src/U1270_Monitor.py` `main()` 函数入口处添加 DPI 感知设置：
+- 建议在 `src/U12xx_Monitor.py` `main()` 函数入口处添加 DPI 感知设置：
   ```python
   import ctypes
   ctypes.windll.shcore.SetProcessDpiAwareness(2)  # Per-Monitor DPI Aware

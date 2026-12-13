@@ -241,7 +241,7 @@ Keysight 官方 Handheld Meter Logger 能记录数据，但：
 
 - **UI 与串口完全解耦**：界面每 80 ms 取一次队列，不阻塞
 - **纯函数抽离**：颜色分级逻辑不依赖 tkinter，可直接单测
-- **单文件主程序**：`src/U1270_Monitor.py`，便于分发与二次修改
+- **单文件主程序**：`src/U12xx_Monitor.py`，便于分发与二次修改
 
 ---
 
@@ -321,7 +321,7 @@ COM 口独占。另一个程序占着端口时，本软件会提示"万用表无
 
 ```bat
 pip install -r requirements.txt
-python src/U1270_Monitor.py
+python src/U12xx_Monitor.py
 ```
 
 ### 测试
@@ -336,7 +336,7 @@ check.bat            :: Windows
 ```bat
 pyinstaller --noconfirm --clean --onedir --windowed --name U12xx_Monitor ^
   --icon src\icon.ico --add-data "src\icon.ico;." ^
-  --distpath dist --workpath build --specpath build src\U1270_Monitor.py
+  --distpath dist --workpath build --specpath build src\U12xx_Monitor.py
 ```
 
 > 必须用 `--onedir`：`--onefile` 在本项目依赖下解包会失败。

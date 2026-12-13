@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================
-rem  安捷伦 / 是德 U1270 系列万用表上位机软件
+rem  安捷伦 / 是德 手持万用表上位机数据采集软件
 rem  Copyright (c) 2026 wevachu  <1107672@qq.com>  https://wevachu.com
 rem
 rem  本文件为该项目原创脚本，著作权归作者 wevachu 所有。

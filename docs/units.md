@@ -1,7 +1,7 @@
 # 单位与量程：为什么软件显示的数和表盘对不上
 
 > 适用版本：v1.4.5 及以后
-> 相关代码：`src/U1270_Monitor.py` 中 `range_value()` / `unit_from_range()` / `scale_unit()`
+> 相关代码：`src/U12xx_Monitor.py` 中 `range_value()` / `unit_from_range()` / `scale_unit()`
 
 ## 一、问题的表现
 
