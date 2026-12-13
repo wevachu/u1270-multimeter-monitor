@@ -932,6 +932,7 @@ class MeterApp:
                         short = f"{parts[1]} · {parts[2]} · {parts[3]}"
                     self.lbl_ident.config(text=short)
                     self.lbl_full.config(text=payload)
+                    self.root.after(5000, lambda: self.lbl_full.config(text=""))
                     self.status.set("已连接 " + (parts[1] if len(parts) >= 2 else ""))
                     self.start_acq()
                 elif kind == "sample":
