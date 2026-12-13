@@ -22,7 +22,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 手持万用表上位机数据采集软件"
 APP_SUB = "U12xx 系列"
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.4.2"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -751,18 +751,36 @@ class MeterApp:
             time.sleep(0.08)
         return None
 
-    def _query(self, ser, cmd):
+    def _query(self, ser, cmd, timeout=0.6):
+        """发送一条命令并**等完整应答行**（以 \r\n 结束）。
+
+        早期实现是"等 30ms 有字节就读一次"，会读到上一条命令的尾巴，
+        导致表收到残帧而触发蜂鸣。这里改为：
+          1) 先清空接收缓存
+          2) 一直读到行结束符或超时
+          3) 读完后再排空残留字节
+        """
         try:
             with self.ser_lock:
                 ser.reset_input_buffer()
                 ser.write((cmd + "\n").encode())
-                deadline = time.time() + 0.8
+                buf = b""
+                deadline = time.time() + timeout
                 while time.time() < deadline:
-                    time.sleep(0.03)
-                    if ser.in_waiting:
-                        break
-                time.sleep(0.03)
-                return ser.read(256).decode(errors="replace").strip()
+                    chunk = ser.read(ser.in_waiting or 1)
+                    if chunk:
+                        buf += chunk
+                        if buf.endswith(b"\r\n") or buf.endswith(b"\n"):
+                            break
+                # 排空可能残留的字节，保证下一条命令从干净状态开始
+                time.sleep(0.01)
+                if ser.in_waiting:
+                    try:
+                        ser.read(ser.in_waiting)
+                    except Exception:
+                        pass
+                time.sleep(0.02)   # 命令间隔
+                return buf.decode(errors="replace").strip()
         except Exception:
             return ""
 
@@ -815,7 +833,7 @@ class MeterApp:
                 self.fail_count = 0
                 self.q.put(("sample", (time.time(), v)))
 
-            if self.has_sub:
+            if self.has_sub and n % 2 == 0:
                 sub = self._query(self.ser, "FETC? @2")
                 sv = parse_value(sub)
                 if sv is not None:
