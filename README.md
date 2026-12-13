@@ -354,6 +354,7 @@ pyinstaller --noconfirm --clean --onedir --windowed --name U12xx_Monitor ^
 | [docs/architecture.md](docs/architecture.md) | 模块划分与数据流 |
 | [docs/driver.md](docs/driver.md) | PL2303 驱动安装与排障 |
 | [docs/build.md](docs/build.md) | 构建细节 |
+| [docs/windows7.md](docs/windows7.md) | Windows 7 / Python 3.8 兼容性预验证清单 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
 
 ---
@@ -385,9 +386,9 @@ pyinstaller --noconfirm --clean --onedir --windowed --name U12xx_Monitor ^
 
 ## 版权与致谢
 
-**作者**：wevachu（朱乔乔） · 1107672@qq.com · <https://wevachu.com>
+**开发者**：wevachu（朱九九） · 1107672@qq.com · <https://wevachu.com>
 **协作**：DeepSeek（界面与工程实现）
-**特别贡献**：Flávio Martil ([@flaviomartil](https://github.com/flaviomartil))、Divyansh Gupta ([@Divyanshgupta2580](https://github.com/Divyanshgupta2580))
+**特别感谢**：Flávio Martil ([@flaviomartil](https://github.com/flaviomartil))、Divyansh Gupta ([@Divyanshgupta2580](https://github.com/Divyanshgupta2580))、抖音 @我是不会修
 
 本项目为原创实现，**未拷贝任何 GPL 代码**；参考过的开源项目与许可边界见
 [docs/open-source-notes.md](docs/open-source-notes.md)。

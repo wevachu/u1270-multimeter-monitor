@@ -24,6 +24,7 @@ APP_NAME = "安捷伦 / 是德 手持万用表上位机数据采集软件"
 APP_SUB = "U12xx 系列"
 APP_VERSION = "1.4.5"
 APP_AUTHOR = "wevachu"
+APP_AUTHOR_CN = "朱九九"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
 APP_SITE = "wevachu.com"
@@ -612,7 +613,7 @@ class MeterApp:
                 row=i, column=1, sticky="w", pady=2)
 
         tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(8, 6))
-        tk.Label(w, text=f"开发者：{APP_AUTHOR}　·　协作：{APP_COOP}", bg=C["card"],
+        tk.Label(w, text=f"开发者：{APP_AUTHOR}（{APP_AUTHOR_CN}）　·　协作：{APP_COOP}", bg=C["card"],
                  fg=C["text"], font=(FONT, 8)).pack(anchor="w", padx=pad)
 
         contact = tk.Frame(w, bg=C["card"])
@@ -627,10 +628,12 @@ class MeterApp:
         link.bind("<Button-1>", lambda e: self._open_site())
 
         tk.Frame(w, bg=C["line"], height=1).pack(fill="x", padx=pad, pady=(2, 6))
-        tk.Label(w, text="特别贡献", bg=C["card"], fg=C["text"],
+        tk.Label(w, text="特别感谢", bg=C["card"], fg=C["text"],
                  font=(FONT, 8, "bold")).pack(anchor="w", padx=pad)
-        tk.Label(w, text="Flávio Martil (@flaviomartil)　·　Divyansh Gupta (@Divyanshgupta2580)",
-                 bg=C["card"], fg=C["muted"], font=(FONT, 8)).pack(anchor="w", padx=pad, pady=(0, 8))
+        tk.Label(w, text="Flávio Martil (@flaviomartil)　·　Divyansh Gupta (@Divyanshgupta2580)\n"
+                         "抖音 @我是不会修",
+                 bg=C["card"], fg=C["muted"], font=(FONT, 8), justify="left").pack(
+                     anchor="w", padx=pad, pady=(0, 8))
 
         self._btn(w, "关闭", w.destroy, "primary").pack(anchor="e", padx=pad, pady=(0, 10))
 
