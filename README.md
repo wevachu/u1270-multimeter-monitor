@@ -1,16 +1,16 @@
-# 安捷伦 / 是德 U1270 系列万用表上位机软件
+# 安捷伦 / 是德 手持万用表上位机数据采集软件
 
 <div align="center">
 
 **把手持万用表的读数，变成可看、可存、可分析的数据**
 
-[![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=2563eb&label=release)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![Release](https://img.shields.io/github/v/release/wevachu/u12xx-multimeter-monitor?color=2563eb&label=release)](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
 [![Tests](https://img.shields.io/badge/tests-120%20passed-16a34a)](tests)
 [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
-[![Stars](https://img.shields.io/github/stars/wevachu/u1270-multimeter-monitor?color=f59e0b)](https://github.com/wevachu/u1270-multimeter-monitor/stargazers)
+[![Stars](https://img.shields.io/github/stars/wevachu/u12xx-multimeter-monitor?color=f59e0b)](https://github.com/wevachu/u12xx-multimeter-monitor/stargazers)
 
 [English](README.en.md) · **中文**
 
@@ -97,17 +97,23 @@ Keysight 官方上位机（Handheld Meter Logger）能记录数据，但：
 
 ## 支持的型号
 
-| 型号 | 状态 | 说明 |
-|---|---|---|
-| **Keysight U1273A** | ✅ 已实测 | 固件 V01.95，作者自用机 |
-| **Agilent U1272A** | 🟡 预期可用 | 同系列同协议，等待实测反馈 |
-| **Agilent U1271A** | 🟡 预期可用 | 同上 |
-| **Keysight U1273AX** | 🟡 预期可用 | 同上 |
-| U1230 / U1240 / U1250 / U1280 系列 | ⚪ 待验证 | 同为 IR-USB，命令集可能不同 |
-| 台式表（34401A / 34461A 等） | ❌ 不支持 | LAN/USB-TMC + 完整 SCPI，协议不同 |
+本项目面向 **U12xx 全系手持表**（IR-USB 接口）。协议同源，但只有 U1273A 经过真机验证：
+
+| 系列 | 型号 | 状态 | 说明 |
+|---|---|---|---|
+| **U1270** | **U1273A** | ✅ **已实测** | 固件 V01.95；主/副双显示、电量、自动档位全部验证 |
+| U1270 | U1271A / U1272A / U1273AX | 🟡 预期可用 | 同系列同协议 |
+| **U1280** | U1281A / U1282A | ⚪ 待验证 | 同为手持表 + IR-USB |
+| **U1250** | U1251A/B、U1252A/B、U1253A/B | ⚪ 待验证 | 社区脚本曾用于 U1253A，可信度较高 |
+| **U1240** | U1241A/B、U1242A/B | ⚪ 待验证 | libsigrok 有对应解析器 |
+| **U1230** | U1231A / U1232A / U1233A | ⚪ 待验证 | libsigrok 有对应解析器 |
+| **U1210** | U1211A / U1212A / U1213A | ⚪ 待验证 | 钳形表，量程与单位可能不同 |
+| 台式 | 34401A / 34461A 等 | ❌ 不支持 | LAN/USB-TMC + 完整 SCPI，协议不同 |
+
+> 🟡 = 同协议推断，未实测；⚪ = 完全未验证。**请勿把"预期可用"当成"已支持"**。
 
 完整矩阵、测试步骤与反馈模板见 **[docs/compatibility.md](docs/compatibility.md)**。
-手里有其他型号？欢迎到 [Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10) 贴一行结果。
+手里有其他型号？欢迎到 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10) 贴一行结果。
 
 ---
 
@@ -142,7 +148,7 @@ Keysight 官方上位机（Handheld Meter Logger）能记录数据，但：
 
 ### 方式一：下载即用（推荐）
 
-1. 到 [Releases](https://github.com/wevachu/u1270-multimeter-monitor/releases) 下载 `U1270-Monitor-vX.Y.Z-win64.zip`
+1. 到 [Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases) 下载 `U1270-Monitor-vX.Y.Z-win64.zip`
 2. 解压到任意目录（例如 `D:\Tools\U1270`）
 3. 进入 `安捷伦-是德U1270系列万用表上位机软件` 文件夹，双击 exe
 
@@ -152,8 +158,8 @@ Keysight 官方上位机（Handheld Meter Logger）能记录数据，但：
 ### 方式二：源码运行
 
 ```bash
-git clone https://github.com/wevachu/u1270-multimeter-monitor.git
-cd u1270-multimeter-monitor
+git clone https://github.com/wevachu/u12xx-multimeter-monitor.git
+cd u12xx-multimeter-monitor
 pip install -r requirements.txt
 python src/U1270_Monitor.py
 ```
@@ -301,7 +307,7 @@ U1270 系列的固件（V01.95）只开放了极简 SCPI：
 ## 代码结构
 
 ```
-u1270-multimeter-monitor/
+u12xx-multimeter-monitor/
 ├── src/
 │   ├── U1270_Monitor.py    主程序：tkinter 界面 + 串口采集 + 绘图 + 导出
 │   ├── core.py             纯函数：安全色分级（可独立单测）
@@ -354,10 +360,10 @@ build-win32.bat      # 32 位
 - [x] CSV / Excel 导出
 - [x] 单元测试与文档校验（120 个）
 - [x] 深色主题与演示 GIF
-- [ ] 32 位（x86）构建 — [#7](https://github.com/wevachu/u1270-multimeter-monitor/issues/7)
-- [ ] Windows 7 验证 — [#8](https://github.com/wevachu/u1270-multimeter-monitor/issues/8)
-- [ ] Linux / macOS 支持 — [#4](https://github.com/wevachu/u1270-multimeter-monitor/issues/4)
-- [ ] 型号兼容性矩阵补全 — [#10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
+- [ ] 32 位（x86）构建 — [#7](https://github.com/wevachu/u12xx-multimeter-monitor/issues/7)
+- [ ] Windows 7 验证 — [#8](https://github.com/wevachu/u12xx-multimeter-monitor/issues/8)
+- [ ] Linux / macOS 支持 — [#4](https://github.com/wevachu/u12xx-multimeter-monitor/issues/4)
+- [ ] 型号兼容性矩阵补全 — [#10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)
 - [ ] **读取副显示（`FETC? @2`）** — 社区验证可行，见 [docs/prior-art.md](docs/prior-art.md)
 - [ ] **显示电池电压（`SYST:BATT?`）**
 - [ ] 用 `FETC?` 替代 `READ?` 提升采样率
@@ -371,7 +377,7 @@ build-win32.bat      # 32 位
 
 **零门槛**
 
-- 用你的万用表测一次，把结果贴到 [Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
+- 用你的万用表测一次，把结果贴到 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)
 - 补充界面截图到 `docs/`
 - 校对中英文文档
 - 报告 bug（附系统版本、驱动版本、现象截图）

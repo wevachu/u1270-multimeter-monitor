@@ -1,6 +1,6 @@
 # 构建说明 / Build Guide
 
-本项目提供现成的 exe（[Releases](https://github.com/wevachu/u1270-multimeter-monitor/releases)），
+本项目提供现成的 exe（[Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases)），
 一般用户不需要自己编译。本文给想自己打包、或要出 **32 位版本** 的贡献者。
 
 ## 快速使用

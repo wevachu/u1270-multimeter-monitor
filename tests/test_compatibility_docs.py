@@ -57,7 +57,7 @@ def _read(path):
 
 def test_compatibility_doc_exists_and_links_issue_10():
     text = _read(COMPAT)
-    assert "https://github.com/wevachu/u1270-multimeter-monitor/issues/10" in text
+    assert "https://github.com/wevachu/u12xx-multimeter-monitor/issues/10" in text
 
 
 def test_compatibility_doc_lists_all_modes_and_actions():

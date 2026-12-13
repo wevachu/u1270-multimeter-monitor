@@ -20,7 +20,7 @@
 
 图例：✅ 实测通过　🟡 预期可用（未实测）　⚪ 待验证　❌ 不支持
 
-矩阵状态的更新规则：只有在 [Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
+矩阵状态的更新规则：只有在 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)
 收到真实测试反馈后，才把对应型号从"预期可用/待验证"改为"已实测"，并在下文「测试结果记录」
 里加一行（型号、固件、测试者、结论）。同系列、协议相同都不能代替实测，不要提前改状态。
 
@@ -61,7 +61,7 @@ U1270 系列共用同一套「IR-USB + 简版 SCPI」实现，实测可用命令
 
 ## 反馈模板
 
-请把以下信息贴到 [Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)，
+请把以下信息贴到 [Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)，
 或在 GitHub 新建 Issue 时直接选「型号兼容性反馈」模板填写：
 
 ```

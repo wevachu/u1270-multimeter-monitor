@@ -1,13 +1,13 @@
-# Agilent / Keysight U1270 Series Multimeter PC Monitor
+# Agilent / Keysight Handheld Multimeter PC Monitor
 
 <div align="center">
 
 **Turn handheld DMM readings into data you can watch, log and analyse**
 
-[![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=2563eb&label=release)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![Release](https://img.shields.io/github/v/release/wevachu/u12xx-multimeter-monitor?color=2563eb&label=release)](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
 [![Tests](https://img.shields.io/badge/tests-120%20passed-16a34a)](tests)
 [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
@@ -39,6 +39,8 @@ light UI, no safety grading, and no ready-to-use Excel output. This project does
 ## Features
 
 **Measure & display**
+- **Secondary display** — reads the meter's second line via `FETC? @2`
+- **Battery level** — `SYST:BATT?`
 - Auto function detection — polls `CONF?`, follows the rotary switch (function / range / unit)
 - Automatic unit scaling (pF–mF, µV–kV, mΩ–MΩ, nA–kA)
 - Large readout with auto-fit; secondary display (avg / max / min / relative)
@@ -61,14 +63,20 @@ light UI, no safety grading, and no ready-to-use Excel output. This project does
 
 ## Supported models
 
-| Model | Status | Notes |
-|---|---|---|
-| **Keysight U1273A** | ✅ Tested | Firmware V01.95 |
-| **Agilent U1272A** | 🟡 Likely | Same family/protocol |
-| **Agilent U1271A** | 🟡 Likely | Same family/protocol |
-| **Keysight U1273AX** | 🟡 Likely | Same family/protocol |
-| U1230 / U1240 / U1250 / U1280 | ⚪ Unverified | Same IR-USB, command set may differ |
-| Benchtop DMMs (34401A, …) | ❌ Unsupported | LAN/USB-TMC + full SCPI |
+Covers the **whole U12xx handheld family** (IR-USB). Same protocol lineage, but only one model is hardware-verified:
+
+| Series | Models | Status | Notes |
+|---|---|---|---|
+| **U1270** | **U1273A** | ✅ **Tested** | FW V01.95; primary + secondary display, battery, auto-range |
+| U1270 | U1271A / U1272A / U1273AX | 🟡 Likely | Same family/protocol |
+| **U1280** | U1281A / U1282A | ⚪ Unverified | Handheld + IR-USB |
+| **U1250** | U1251A/B, U1252A/B, U1253A/B | ⚪ Unverified | Community script used U1253A |
+| **U1240** | U1241A/B, U1242A/B | ⚪ Unverified | libsigrok has a parser |
+| **U1230** | U1231A / U1232A / U1233A | ⚪ Unverified | libsigrok has a parser |
+| **U1210** | U1211A / U1212A / U1213A | ⚪ Unverified | Clamp meters; ranges may differ |
+| Benchtop | 34401A / 34461A, … | ❌ Unsupported | LAN/USB-TMC + full SCPI |
+
+> 🟡 inferred from the same protocol, not tested. ⚪ completely unverified. Do not read "likely" as "supported".
 
 Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 
@@ -101,7 +109,7 @@ Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 
 ### Option 1 — prebuilt (recommended)
 
-1. Download `U1270-Monitor-vX.Y.Z-win64.zip` from [Releases](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+1. Download `U1270-Monitor-vX.Y.Z-win64.zip` from [Releases](https://github.com/wevachu/u12xx-multimeter-monitor/releases)
 2. Extract anywhere
 3. Run the exe inside the app folder
 
@@ -110,8 +118,8 @@ Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 ### Option 2 — from source
 
 ```bash
-git clone https://github.com/wevachu/u1270-multimeter-monitor.git
-cd u1270-multimeter-monitor
+git clone https://github.com/wevachu/u12xx-multimeter-monitor.git
+cd u12xx-multimeter-monitor
 pip install -r requirements.txt
 python src/U1270_Monitor.py
 ```
@@ -256,17 +264,17 @@ Python 3.9+ · pyserial ≥ 3.5 · openpyxl ≥ 3.1 · pytest ≥ 8 (dev).
 - [x] ISO 3864 safety colours
 - [x] CSV / Excel export
 - [x] 120 unit + doc tests
-- [ ] 32-bit build — [#7](https://github.com/wevachu/u1270-multimeter-monitor/issues/7)
-- [ ] Windows 7 verification — [#8](https://github.com/wevachu/u1270-multimeter-monitor/issues/8)
-- [ ] Linux / macOS — [#4](https://github.com/wevachu/u1270-multimeter-monitor/issues/4)
-- [ ] Model compatibility matrix — [#10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
+- [ ] 32-bit build — [#7](https://github.com/wevachu/u12xx-multimeter-monitor/issues/7)
+- [ ] Windows 7 verification — [#8](https://github.com/wevachu/u12xx-multimeter-monitor/issues/8)
+- [ ] Linux / macOS — [#4](https://github.com/wevachu/u12xx-multimeter-monitor/issues/4)
+- [ ] Model compatibility matrix — [#10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10)
 
 ---
 
 ## Contributing
 
 Zero-friction contributions are welcome: report your model in
-[Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10), add screenshots,
+[Issue #10](https://github.com/wevachu/u12xx-multimeter-monitor/issues/10), add screenshots,
 proofread docs, or send a PR (run `check.bat` first).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
