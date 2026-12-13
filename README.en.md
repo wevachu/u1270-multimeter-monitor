@@ -1,16 +1,61 @@
 # Agilent / Keysight U1270 Series Multimeter PC Monitor
 
-[![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=blue)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
-[![Stars](https://img.shields.io/github/stars/wevachu/u1270-multimeter-monitor?color=yellow)](https://github.com/wevachu/u1270-multimeter-monitor/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<div align="center">
 
-English · [中文](README.md)
+**Turn handheld DMM readings into data you can watch, log and analyse**
 
-> A lightweight, open-source Windows data logger for **Agilent / Keysight U1270 series** handheld
-> digital multimeters. Live readings, trend chart, statistics, CSV logging, Excel export, and
-> **ISO 3864** safety colouring for voltage and temperature.
+[![Release](https://img.shields.io/github/v/release/wevachu/u1270-multimeter-monitor?color=2563eb&label=release)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+[![Tests](https://img.shields.io/badge/tests-120%20passed-16a34a)](tests)
+[![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-**Author**: wevachu · **Co-developed with**: DeepSeek · **Website**: https://wevachu.com
+[中文](README.md) · **English**
+
+</div>
+
+![UI](docs/screenshot.png)
+
+---
+
+## Why this project
+
+Keysight's official Handheld Meter Logger works, but it is a 400 MB installer with a fixed
+light UI, no safety grading, and no ready-to-use Excel output. This project does one thing:
+**move the numbers from the dial to the screen, reliably, and keep them**.
+
+| | This project | Official Logger |
+|---|---|---|
+| Size | ~33 MB (onedir) | 400 MB+ |
+| Startup | under 1 s | 10+ s |
+| ISO 3864 safety colours | ✅ | ❌ |
+| Dark theme | ✅ | ❌ |
+| Excel with chart | ✅ | manual work |
+| Open source | ✅ MIT | ❌ |
+
+---
+
+## Features
+
+**Measure & display**
+- Auto function detection — polls `CONF?`, follows the rotary switch (function / range / unit)
+- Automatic unit scaling (pF–mF, µV–kV, mΩ–MΩ, nA–kA)
+- Large readout with auto-fit; secondary display (avg / max / min / relative)
+- Significant digits: auto or 3–7; zero/relative base
+
+**Log & analyse**
+- Live trend chart, resets on function change
+- Statistics: min / max / average / samples
+- CSV logging with millisecond timestamps
+- Excel export with chart and stats sheet
+- High/low limit alarm (red + beep)
+
+**Safety & usability**
+- ISO 3864 / IEC 60073 colour grading — 4 voltage levels, 3 temperature thresholds
+- Light/dark theme, remembered between runs
+- Serial auto-negotiation (9600/19200, 8/7 bits, N/E/O)
+- Reverse-bias tag for diodes
 
 ---
 
@@ -18,151 +63,228 @@ English · [中文](README.md)
 
 | Model | Status | Notes |
 |---|---|---|
-| **Keysight U1273A** | ✅ Tested | Firmware V01.95, author's own unit |
-| **Agilent U1272A** | 🟡 Likely works | Same family/protocol, awaiting field report |
-| **Agilent U1271A** | 🟡 Likely works | Same family/protocol |
-| **Keysight U1273AX** | 🟡 Likely works | Same family/protocol |
-| U1230 / U1240 / U1250 / U1280 series | ⚪ Unverified | Same IR-USB interface, command set may differ |
-| Benchtop DMMs (34401A, 34461A, …) | ❌ Unsupported | LAN/USB-TMC + full SCPI, different protocol |
+| **Keysight U1273A** | ✅ Tested | Firmware V01.95 |
+| **Agilent U1272A** | 🟡 Likely | Same family/protocol |
+| **Agilent U1271A** | 🟡 Likely | Same family/protocol |
+| **Keysight U1273AX** | 🟡 Likely | Same family/protocol |
+| U1230 / U1240 / U1250 / U1280 | ⚪ Unverified | Same IR-USB, command set may differ |
+| Benchtop DMMs (34401A, …) | ❌ Unsupported | LAN/USB-TMC + full SCPI |
 
-See [docs/compatibility.md](docs/compatibility.md) for the full matrix and how to report your model.
+Full matrix and test steps: [docs/compatibility.md](docs/compatibility.md).
 
-## Features
-
-- **Auto function detection** — polls `CONF?` and follows the rotary switch (function, range, unit)
-- **Live readings & trend chart** — automatic unit scaling (pF–mF, µV–kV, mΩ–MΩ)
-- **Safety colour coding** per **ISO 3864-4 / IEC 60073**
-  - Voltage: ≤48 V default, 48–100 V yellow, 100–600 V red, >600 V dark red + blink
-  - Temperature: 45 / 60 / 70 °C burn-threshold warnings
-  - Continuity <25 Ω, resistance <1 Ω, normal diode drop → green
-- **Logging** — CSV with millisecond timestamps, Excel export with chart and stats sheet
-- **Extras** — light/dark theme, significant-digit control, serial auto-negotiation, reverse-bias tag
+---
 
 ## Screenshots
 
-**Dark theme (default)**
-
-![Dark UI](docs/screenshot.png)
-
-**Light theme**
-
-![Light UI](docs/screenshot-light.png)
+<table>
+<tr>
+<td width="50%"><b>Dark (default)</b><br/><img src="docs/screenshot.png"/></td>
+<td width="50%"><b>Light</b><br/><img src="docs/screenshot-light.png"/></td>
+</tr>
+</table>
 
 **Theme switching**
 
 ![Theme switching](docs/demo.gif)
 
-![ISO 3864 palette](docs/safety-colors.png)
+---
 
-## Quick start
+## Install
 
-### Option 1 — prebuilt binary (recommended)
+### Option 1 — prebuilt (recommended)
 
-Download `U1270-Monitor-vX.Y.Z-win64.zip` from
-[Releases](https://github.com/wevachu/u1270-multimeter-monitor/releases) and run the exe
-inside the extracted folder.
+1. Download `U1270-Monitor-vX.Y.Z-win64.zip` from [Releases](https://github.com/wevachu/u1270-multimeter-monitor/releases)
+2. Extract anywhere
+3. Run the exe inside the app folder
 
-> This is an **onedir** build: the `_internal` folder is required, do not copy the exe alone.
+> **onedir build**: the `_internal` folder is required — do not copy the exe alone.
 
 ### Option 2 — from source
 
 ```bash
+git clone https://github.com/wevachu/u1270-multimeter-monitor.git
+cd u1270-multimeter-monitor
 pip install -r requirements.txt
 python src/U1270_Monitor.py
 ```
 
-### Option 3 — build your own
+### Option 3 — build
 
-See [docs/build.md](docs/build.md) (includes the **32-bit** build).
-
-```bash
-pip install pyinstaller
-pyinstaller --noconfirm --onedir --windowed --name U1270_Monitor src/U1270_Monitor.py
+```bat
+build-win64.bat
+build-win32.bat   :: needs a 32-bit Python
 ```
 
-> ⚠️ Use `--onedir`. `--onefile` fails on some machines with
-> `Could not create temporary directory`.
+See [docs/build.md](docs/build.md).
 
-## Hardware & driver
+### Hardware & driver
 
 | Item | Detail |
 |---|---|
-| Interface | U1173A IR-USB cable (Prolific PL2303 inside) |
-| Serial settings | 9600 / 8 data bits / no parity / 1 stop bit (configurable in Setup → MENU 4) |
-| Driver | ⚠️ **PL2303HXA chips require driver 3.3.2.102**; newer drivers reject them |
+| Interface | U1173A IR-USB cable (Prolific PL2303) |
+| Serial | 9600 / 8-N-1 by default (Setup → MENU 4) |
+| Driver | ⚠️ PL2303HXA chips require driver **3.3.2.102** |
 
-If Device Manager shows "PL2303HXA discontinued" with no COM port, see
-[docs/driver.md](docs/driver.md).
+"PL2303HXA discontinued" in Device Manager → see [docs/driver.md](docs/driver.md).
+Companion software and hashes: [docs/resources.md](docs/resources.md).
 
-Download links, SHA-256 hashes and caveats for the companion software
-(Keysight Logger, driver, firmware updater) are in [docs/resources.md](docs/resources.md).
+---
 
-## Usage
+## Quick start
 
-1. Plug in the IR cable, power on the meter, align the IR window (~1 cm)
-2. Launch the app → pick the COM port → **Connect**
-3. Rotate the dial — the app follows the function automatically
-4. Click **Start logging** (CSV) or **Export Excel**
+```
+① Plug the IR cable → ② power on the meter → ③ align the IR window (~1 cm)
+        ↓
+④ Launch the app → pick COM port → Connect
+        ↓
+⑤ Status shows "U1273A · serial · firmware"
+```
 
-## FAQ
+---
 
-**"No response from meter"?** Check: meter powered on → IR aligned → COM port present →
-not held by another app (Keysight Meter Logger).
+## Safety colour rules
 
-**Why `OL`?** Overload (meter returns `9.9E+37`). It is excluded from statistics and the chart.
+| Level | Colour | RAL | Voltage (DCV/ACV) | Temperature | Other |
+|---|---|---|---|---|---|
+| Normal | 🟢 `#31865C` | RAL 6032 | — | — | continuity <25 Ω, resistance <1 Ω, diode 0.1–0.9 V |
+| Caution | 🟡 `#F3AD1E` | RAL 1003 | 48–100 V | 45–60 ℃ | diode 0.9–1.5 V |
+| Danger | 🔴 `#9E3C3C` | RAL 3001 | 100–600 V | 60–70 ℃ | — |
+| Critical | ⬛ `#7A1A1A` | — | >600 V (blink) | >70 ℃ | — |
 
-**Why no secondary display?** `READ?` only returns the primary reading.
+Below 48 V is intentionally left uncoloured so warnings stay meaningful.
 
-**Can it switch functions remotely?** Not with firmware V01.95; full SCPI requires 4.02+.
+---
 
-**Why can't it coexist with Keysight's official software?** The COM port is exclusive.
+## Protocol
 
-## Protocol (measured)
-
-| Command | Example response | Meaning |
+| Command | Example | Meaning |
 |---|---|---|
 | `*IDN?` | `Agilent Technologies,U1273A,MY54110066,V01.95` | Model / serial / firmware |
 | `READ?` | `+5.24117000E+00` | Primary reading (`+9.90000000E+37` = overload) |
 | `CONF?` | `"VOLT:AC +1.00000000E+03,+1.00000000E-01"` | Function + range + resolution |
-| `STAT?` | `"000001000312L00000000"` | Panel status bits (not fully decoded) |
-| Others (`FUNC?`, `MEAS?`, `CONF:...`) | `*E` | Unsupported by this firmware |
+| `STAT?` | `"000001000312L00000000"` | Panel status bits |
+| Others | `*E` | Unsupported by V01.95 |
+
+Firmware V01.95 cannot switch functions remotely and does not expose the secondary display.
+
+---
+
+## FAQ
+
+<details><summary><b>Cannot connect</b></summary>
+
+Check: meter on → IR aligned → COM port present → port not held by Keysight Logger.
+</details>
+
+<details><summary><b>What does OL mean?</b></summary>
+
+Overload (`9.9E+37`). Not counted in stats, not plotted.
+</details>
+
+<details><summary><b>Secondary display?</b></summary>
+
+`READ?` returns only the primary reading — firmware limitation.
+</details>
+
+<details><summary><b>Remote function switching?</b></summary>
+
+Not supported on V01.95.
+</details>
+
+<details><summary><b>Long logging stops?</b></summary>
+
+Meter auto power-off (APO, 10 min). Raise it in Setup → MENU 3.
+</details>
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "PL2303HXA discontinued" | Newer driver rejects the chip | Install 3.3.2.102 ([docs/driver.md](docs/driver.md)) |
+| COM port present, connect times out | Baud/parity mismatch | App auto-negotiates; or fix in Setup → MENU 4 |
+| Always reads 0 | IR misaligned / HOLD active | Re-align, check HOLD |
+| Chart does not update | Auto reset after range change | Normal — see "curve reset" message |
+| Excel export fails | File open in Excel | Close it |
+| exe does nothing | Only the exe was copied | Copy the whole folder |
+
+---
+
+## Project layout
+
+```
+src/U1270_Monitor.py    tkinter UI + serial acquisition + chart + export
+src/core.py             pure functions: safety grading (unit-testable)
+tests/                  120 tests (safety boundaries, doc consistency)
+docs/                   compatibility, build, driver, resources
+build-*.bat / *.sh      one-command builds
+check.bat / check.sh    local CI equivalent
+NOTICE                  copyright and usage terms
+```
+
+---
+
+## Development
+
+```bash
+check.bat      # syntax + 120 tests + ruff
+build-win64.bat
+```
+
+Python 3.9+ · pyserial ≥ 3.5 · openpyxl ≥ 3.1 · pytest ≥ 8 (dev).
+
+---
 
 ## Roadmap
 
-- [ ] 32-bit (x86) build — Issue #7
-- [ ] Windows 7 verification — Issue #8
-- [ ] Linux / macOS support — Issue #4
-- [ ] Model compatibility matrix — Issue #10
-- [ ] Full SCPI for firmware 4.02+
-- [ ] Long-run logging with hourly rotation
-- [ ] Enable GitHub Actions (account-level restriction under review; use `check.bat` locally meanwhile)
+- [x] Auto function detection
+- [x] ISO 3864 safety colours
+- [x] CSV / Excel export
+- [x] 120 unit + doc tests
+- [ ] 32-bit build — [#7](https://github.com/wevachu/u1270-multimeter-monitor/issues/7)
+- [ ] Windows 7 verification — [#8](https://github.com/wevachu/u1270-multimeter-monitor/issues/8)
+- [ ] Linux / macOS — [#4](https://github.com/wevachu/u1270-multimeter-monitor/issues/4)
+- [ ] Model compatibility matrix — [#10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
+
+---
 
 ## Contributing
 
-Contributions of any size are welcome — even "I tested it on my meter" is valuable.
+Zero-friction contributions are welcome: report your model in
+[Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10), add screenshots,
+proofread docs, or send a PR (run `check.bat` first).
 
-- Report your model in [Issue #10](https://github.com/wevachu/u1270-multimeter-monitor/issues/10)
-- Add screenshots under `docs/`
-- Proofread the docs
-- Code: see [CONTRIBUTING.md](CONTRIBUTING.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
 
 ## Contributors
 
 | Contributor | Contribution |
 |---|---|
-| [@Divyanshgupta2580](https://github.com/Divyanshgupta2580) | English README proofreading (PR #5) |
-| [@flaviomartil](https://github.com/flaviomartil) | Extracted `core.py`, added 114 unit tests (PR #6) |
+| [@wevachu](https://github.com/wevachu) | Author: UI, protocol, docs |
+| [@flaviomartil](https://github.com/flaviomartil) | `core.py` split + 114 tests (#6); Win7 report (#12); feedback template (#13) |
+| [@Divyanshgupta2580](https://github.com/Divyanshgupta2580) | English README proofreading (#5) |
 
-## License
+DeepSeek provided collaborative development support (see the About dialog).
 
-[MIT](LICENSE)
+---
+
+## Licence
+
+**Copyright © 2026 wevachu** · <https://wevachu.com> · 1107672@qq.com
+
+- Copyright headers are present in every source file, script and doc — please keep them
+- Forks and derivatives must keep attribution
+- Unauthorised commercial resale is not permitted — see [NOTICE](NOTICE)
+- Code licence: [MIT](LICENSE)
 
 ## Disclaimer
 
-This tool is for convenience only and **must not replace the instrument's own safety limits**.
-High-voltage measurement is hazardous; follow the meter's manual and IEC 61010.
+For convenience only. **It does not replace the instrument's own safety limits.**
+Follow the meter manual and IEC 61010.
 
 ---
 
 <sub>© 2026 **wevachu** · <https://wevachu.com> · 1107672@qq.com</sub>
-<sub>本文档受版权保护，转载请注明作者与出处；禁止未授权的商业售卖。</sub>
