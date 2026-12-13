@@ -22,7 +22,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 U1270 系列万用表上位机软件"
 APP_SUB = "数据采集"
-APP_VERSION = "1.3.3"
+APP_VERSION = "1.4.0"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -206,6 +206,11 @@ class MeterApp:
         self.q = queue.Queue()
         self.points = []
         self.values = []
+        self.has_sub = False
+        self.has_batt = False
+        self.sub_meter_val = None
+        self.sub_key = "DCV"
+        self.sub_name = "直流电压"
         self.samples = []
         self.ident = ""
         self.base = None
@@ -291,6 +296,8 @@ class MeterApp:
         self.btn_conn.pack(side="left", padx=8)
         self.lbl_ident = tk.Label(top, text="未连接", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
         self.lbl_ident.pack(side="left", padx=8)
+        self.lbl_batt = tk.Label(top, text="", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
+        self.lbl_batt.pack(side="right", padx=(0, 8))
         self.theme_btn = self._btn(
             top, "☀ 浅色" if self.theme == "dark" else "🌙 深色", self.toggle_theme)
         self.theme_btn.pack(side="right", padx=(6, 0))
@@ -344,6 +351,10 @@ class MeterApp:
         self.val_canvas.bind("<Configure>", lambda e: self._draw_value())
         self.unit_lbl = tk.Label(v, text="V", bg=C["card"], fg=C["muted"], font=(FONT, 10))
         self.unit_lbl.pack()
+
+        # 万用表副显示（FETC? @2），仅在设备支持时显示
+        self.sub_meter = tk.Label(v, text="", bg=C["card"], fg=C["muted"], font=(FONT, 9))
+        self.sub_meter.pack()
 
         # 副显示 / 显示位数：网格对齐，两行控件左边缘一致
         info = tk.Frame(v, bg=C["card"])
@@ -702,6 +713,10 @@ class MeterApp:
                 self.baud_var.set(str(baud))
                 self.bits_var.set(str(bits))
                 self.parity_var.set(par_name)
+                # 探测副显示与电池能力（不支持时静默降级）
+                self.has_sub = parse_value(self._query(ser, "FETC? @2")) is not None
+                self.has_batt = parse_value(self._query(ser, "SYST:BATT?")) is not None
+                self.q.put(("caps", (self.has_sub, self.has_batt)))
                 self.q.put(("connected", ident))
                 self.q.put(("warn", f"通信参数：{baud} {bits}{par_name}1"))
                 return
@@ -713,23 +728,6 @@ class MeterApp:
                           "未被其他程序占用、通信参数与表 Setup→MENU4 一致。"
                           + (f"\n（{last_err}）" if last_err else "")))
         self.q.put(("disconnect", None))
-
-    def _handshake(self, ser):
-        ident = ""
-        for _ in range(3):
-            ident = self._query(ser, "*IDN?")
-            if ident:
-                break
-        if not ident:
-            self.q.put(("err", "万用表无响应：请确认已开机、红外线对准（约 1cm）、未被其他程序占用"))
-            self.q.put(("disconnect", None))
-            return
-        if parse_value(self._query(ser, "READ?")) is None:
-            self.q.put(("err", "设备有响应，但读取数值失败"))
-            self.q.put(("disconnect", None))
-            return
-        self.ident = ident
-        self.q.put(("connected", ident))
 
     def _query(self, ser, cmd):
         try:
@@ -758,6 +756,11 @@ class MeterApp:
         self.ser = None
         self.btn_conn.config(text="连接")
         self.lbl_ident.config(text="未连接")
+        self.sub_meter.config(text="")
+        self.lbl_batt.config(text="")
+        self.sub_meter_val = None
+        self.has_sub = False
+        self.has_batt = False
         self.status.set("已断开")
 
     # ---------------- 采集 ----------------
@@ -770,6 +773,10 @@ class MeterApp:
                 conf = self._query(self.ser, "CONF?")
                 if conf:
                     self.q.put(("conf", conf))
+                if self.has_sub:
+                    subconf = self._query(self.ser, "CONF? @2")
+                    if subconf:
+                        self.q.put(("subconf", subconf))
             resp = self._query(self.ser, "READ?")
             v = parse_value(resp)
             if v is None:
@@ -784,6 +791,18 @@ class MeterApp:
             else:
                 self.fail_count = 0
                 self.q.put(("sample", (time.time(), v)))
+
+            if self.has_sub:
+                sub = self._query(self.ser, "FETC? @2")
+                sv = parse_value(sub)
+                if sv is not None:
+                    self.q.put(("subsample", sv))
+
+            if self.has_batt and n % 40 == 0:
+                b = parse_value(self._query(self.ser, "SYST:BATT?"))
+                if b is not None:
+                    self.q.put(("batt", b))
+
             dt = self.sample_ms / 1000.0 - (time.time() - t0)
             if dt > 0:
                 time.sleep(dt)
@@ -893,6 +912,17 @@ class MeterApp:
                     self._on_sample(*payload)
                 elif kind == "conf":
                     self._apply_conf(payload)
+                elif kind == "subconf":
+                    self._apply_subconf(payload)
+                elif kind == "subsample":
+                    self.sub_meter_val = payload
+                    self._show_sub()
+                elif kind == "batt":
+                    self.lbl_batt.config(text=f"电量 {payload:.0f}%")
+                elif kind == "caps":
+                    self.has_sub, self.has_batt = payload
+                    if not self.has_sub:
+                        self.sub_meter.config(text="")
                 elif kind == "err":
                     self.status.set(payload)
                     messagebox.showerror("连接失败", payload)
@@ -907,6 +937,23 @@ class MeterApp:
         except queue.Empty:
             pass
         self.root.after(80, self._drain_queue)
+
+    def _apply_subconf(self, text):
+        """万用表副显示的配置（CONF? @2）"""
+        fn, rng = parse_conf(text)
+        if not fn:
+            return
+        key, nice, unit = map_func(fn)
+        self.sub_key = key
+        self.sub_name = nice
+        self._show_sub()
+
+    def _show_sub(self):
+        if self.sub_meter_val is None:
+            return
+        f, u = scale_unit(self.sub_meter_val, self.sub_key)
+        self.sub_meter.config(
+            text=f"表副显示  {self.fmt_num(self.sub_meter_val * f)} {u}  ({self.sub_name})")
 
     def _apply_conf(self, text):
         fn, rng = parse_conf(text)
