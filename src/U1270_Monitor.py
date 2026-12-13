@@ -22,7 +22,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 手持万用表上位机数据采集软件"
 APP_SUB = "U12xx 系列"
-APP_VERSION = "1.4.2"
+APP_VERSION = "1.4.3"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -722,11 +722,19 @@ class MeterApp:
                 self.parity_var.set(par_name)
                 # 探测副显示与电池能力（多次重试，避免握手后首帧丢包）
                 sub0 = self._probe_value(ser, "FETC? @2")
+                subconf0 = ""
+                if sub0 is not None:
+                    # 副显示配置：不支持（*E）就整体关闭，避免反复发送无效命令
+                    subconf0 = self._query(ser, "CONF? @2")
+                    if not subconf0 or subconf0.startswith("*E"):
+                        sub0 = None
                 batt0 = self._probe_value(ser, "SYST:BATT?")
                 self.has_sub = sub0 is not None
                 self.has_batt = batt0 is not None
                 self.q.put(("caps", (self.has_sub, self.has_batt)))
                 if sub0 is not None:
+                    if subconf0:
+                        self.q.put(("subconf", subconf0))
                     self.q.put(("subsample", sub0))
                 if batt0 is not None:
                     self.q.put(("batt", batt0))
@@ -814,10 +822,6 @@ class MeterApp:
                 conf = self._query(self.ser, "CONF?")
                 if conf:
                     self.q.put(("conf", conf))
-                if self.has_sub:
-                    subconf = self._query(self.ser, "CONF? @2")
-                    if subconf:
-                        self.q.put(("subconf", subconf))
             resp = self._query(self.ser, "READ?")
             v = parse_value(resp)
             if v is None:
@@ -835,14 +839,23 @@ class MeterApp:
 
             if self.has_sub and n % 2 == 0:
                 sub = self._query(self.ser, "FETC? @2")
-                sv = parse_value(sub)
-                if sv is not None:
-                    self.q.put(("subsample", sv))
+                if not sub or sub.startswith("*E"):
+                    self.has_sub = False          # 表不支持，永久关闭，不再发
+                    self.q.put(("caps", (False, self.has_batt)))
+                else:
+                    sv = parse_value(sub)
+                    if sv is not None:
+                        self.q.put(("subsample", sv))
 
             if self.has_batt and n % 60 == 1:
-                b = parse_value(self._query(self.ser, "SYST:BATT?"))
-                if b is not None:
-                    self.q.put(("batt", b))
+                raw = self._query(self.ser, "SYST:BATT?")
+                if not raw or raw.startswith("*E"):
+                    self.has_batt = False
+                    self.q.put(("caps", (self.has_sub, False)))
+                else:
+                    b = parse_value(raw)
+                    if b is not None:
+                        self.q.put(("batt", b))
 
             dt = self.sample_ms / 1000.0 - (time.time() - t0)
             if dt > 0:
@@ -951,6 +964,9 @@ class MeterApp:
                     self.lbl_ident.config(text=short)
                     self.lbl_full.config(text=payload)
                     self.root.after(5000, lambda: self.lbl_full.config(text=""))
+                    self.root.after(4000, lambda: self.status.set(
+                        "若万用表持续滴滴响：Setup → MENU 3 → BEEP → OFF 可关闭蜂鸣"))
+                    self.root.after(16000, lambda: self.status.set("就绪"))
                     self.status.set("已连接 " + (parts[1] if len(parts) >= 2 else ""))
                     self.start_acq()
                 elif kind == "sample":
