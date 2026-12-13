@@ -299,8 +299,6 @@ class MeterApp:
         self.theme_btn = self._btn(
             top, "☀ 浅色" if self.theme == "dark" else "🌙 深色", self.toggle_theme)
         self.theme_btn.pack(side="right", padx=(6, 0))
-        self.lbl_batt = tk.Label(top, text="", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
-        self.lbl_batt.pack(side="right", padx=(8, 6))
 
         # 设备信息放最后：空间不足时由它让位（fill+expand 吸收剩余宽度）
         self.lbl_ident = tk.Label(top, text="未连接", bg=C["bg"], fg=C["muted"],
@@ -467,6 +465,8 @@ class MeterApp:
         row = tk.Frame(bar, bg=C["bg"])
         row.pack(fill="x", padx=12, pady=(0, 6))
 
+        self.lbl_batt = tk.Label(row, text="", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
+        self.lbl_batt.pack(side="right", padx=(0, 12))
         tk.Label(row, text=f"v{APP_VERSION} · 开发者 {APP_AUTHOR} · 协作 {APP_COOP} · {APP_SITE}",
                  bg=C["bg"], fg=C["muted"], font=(FONT, 9), anchor="e").pack(side="right", padx=(8, 0))
         self.status = tk.StringVar(value="就绪")
