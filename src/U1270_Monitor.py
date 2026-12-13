@@ -294,14 +294,18 @@ class MeterApp:
                      values=["N", "E", "O"]).pack(side="left", padx=(0, 8))
         self.btn_conn = self._btn(top, "连接", self.toggle_connect, "primary")
         self.btn_conn.pack(side="left", padx=8)
-        self.lbl_ident = tk.Label(top, text="未连接", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
-        self.lbl_ident.pack(side="left", padx=8)
-        self.lbl_batt = tk.Label(top, text="", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
-        self.lbl_batt.pack(side="right", padx=(0, 8))
+        # 右侧控件先占位，保证窄窗口下不会被设备信息挤掉
+        self._btn(top, "关于", self.show_about).pack(side="right")
         self.theme_btn = self._btn(
             top, "☀ 浅色" if self.theme == "dark" else "🌙 深色", self.toggle_theme)
         self.theme_btn.pack(side="right", padx=(6, 0))
-        self._btn(top, "关于", self.show_about).pack(side="right")
+        self.lbl_batt = tk.Label(top, text="", bg=C["bg"], fg=C["muted"], font=(FONT, 8))
+        self.lbl_batt.pack(side="right", padx=(8, 6))
+
+        # 设备信息放最后：空间不足时由它让位（fill+expand 吸收剩余宽度）
+        self.lbl_ident = tk.Label(top, text="未连接", bg=C["bg"], fg=C["muted"],
+                                  font=(FONT, 8), anchor="w")
+        self.lbl_ident.pack(side="left", fill="x", expand=True, padx=(8, 0))
 
         # 主体
         body = tk.Frame(r, bg=C["bg"])
@@ -713,10 +717,16 @@ class MeterApp:
                 self.baud_var.set(str(baud))
                 self.bits_var.set(str(bits))
                 self.parity_var.set(par_name)
-                # 探测副显示与电池能力（不支持时静默降级）
-                self.has_sub = parse_value(self._query(ser, "FETC? @2")) is not None
-                self.has_batt = parse_value(self._query(ser, "SYST:BATT?")) is not None
+                # 探测副显示与电池能力（多次重试，避免握手后首帧丢包）
+                sub0 = self._probe_value(ser, "FETC? @2")
+                batt0 = self._probe_value(ser, "SYST:BATT?")
+                self.has_sub = sub0 is not None
+                self.has_batt = batt0 is not None
                 self.q.put(("caps", (self.has_sub, self.has_batt)))
+                if sub0 is not None:
+                    self.q.put(("subsample", sub0))
+                if batt0 is not None:
+                    self.q.put(("batt", batt0))
                 self.q.put(("connected", ident))
                 self.q.put(("warn", f"通信参数：{baud} {bits}{par_name}1"))
                 return
@@ -728,6 +738,15 @@ class MeterApp:
                           "未被其他程序占用、通信参数与表 Setup→MENU4 一致。"
                           + (f"\n（{last_err}）" if last_err else "")))
         self.q.put(("disconnect", None))
+
+    def _probe_value(self, ser, cmd, tries=3):
+        """探测型查询：重试若干次，取不到数值返回 None"""
+        for _ in range(tries):
+            v = parse_value(self._query(ser, cmd))
+            if v is not None:
+                return v
+            time.sleep(0.08)
+        return None
 
     def _query(self, ser, cmd):
         try:
@@ -798,7 +817,7 @@ class MeterApp:
                 if sv is not None:
                     self.q.put(("subsample", sv))
 
-            if self.has_batt and n % 40 == 0:
+            if self.has_batt and n % 15 == 1:
                 b = parse_value(self._query(self.ser, "SYST:BATT?"))
                 if b is not None:
                     self.q.put(("batt", b))
@@ -905,6 +924,8 @@ class MeterApp:
                 if kind == "connected":
                     parts = [x.strip() for x in payload.split(",")]
                     short = " · ".join(parts[1:]) if len(parts) >= 4 else payload
+                    if len(parts) >= 4:
+                        short = f"{parts[1]} · {parts[3]}"
                     self.lbl_ident.config(text=short)
                     self.status.set("已连接 " + (parts[1] if len(parts) >= 2 else ""))
                     self.start_acq()
@@ -918,7 +939,8 @@ class MeterApp:
                     self.sub_meter_val = payload
                     self._show_sub()
                 elif kind == "batt":
-                    self.lbl_batt.config(text=f"电量 {payload:.0f}%")
+                    pct = max(0.0, min(100.0, float(payload)))
+                    self.lbl_batt.config(text=f"电量 {pct:.0f}%")
                 elif kind == "caps":
                     self.has_sub, self.has_batt = payload
                     if not self.has_sub:
