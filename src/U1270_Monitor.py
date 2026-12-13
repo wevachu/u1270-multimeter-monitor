@@ -13,7 +13,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 U1270 系列万用表上位机软件"
 APP_SUB = "数据采集"
-APP_VERSION = "1.3.2"
+APP_VERSION = "1.3.3"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -295,31 +295,36 @@ class MeterApp:
         left.pack(side="left", fill="y", padx=(0, 8))
         left.pack_propagate(False)
 
-        # 功能卡
-        o, f = self._card(left, "测量功能")
+        # 功能卡：标题行右侧并排两个勾选项
+        o, f = self._card(left)
         o.pack(fill="x")
-        self.func_var = tk.StringVar(value="直流电压（V）")
-        self.func_cb = ttk.Combobox(f, textvariable=self.func_var, state="readonly",
-                                    values=[f"{n}（{u}）" for _, n, u in FUNCS])
-        self.func_cb.pack(fill="x")
-        row = tk.Frame(f, bg=C["card"])
-        row.pack(fill="x", pady=(6, 0))
-        self.auto_var = tk.BooleanVar(value=True)
-        tk.Checkbutton(row, text="自动识别档位", variable=self.auto_var, bg=C["card"],
-                       fg=C["muted"], selectcolor=C["card2"], activebackground=C["card"],
-                       activeforeground=C["text"], font=(FONT, 9), bd=0,
-                       highlightthickness=0).pack(side="left")
-        self.range_lbl = tk.Label(row, text="", bg=C["card"], fg=C["accent"], font=(FONT, 9))
-        self.range_lbl.pack(side="right")
+        head = tk.Frame(f, bg=C["card"])
+        head.pack(fill="x", pady=(0, 5))
+        tk.Label(head, text="测量功能", bg=C["card"], fg=C["muted"],
+                 font=(FONT, 8)).pack(side="left")
 
-        srow = tk.Frame(f, bg=C["card"])
-        srow.pack(fill="x", pady=(2, 0))
         self.safety_var = tk.BooleanVar(value=True)
-        tk.Checkbutton(srow, text="安全配色 (ISO 3864)", variable=self.safety_var,
+        tk.Checkbutton(head, text="安全配色", variable=self.safety_var,
                        bg=C["card"], fg=C["muted"], selectcolor=C["card2"],
                        activebackground=C["card"], activeforeground=C["text"],
-                       font=(FONT, 9), bd=0, highlightthickness=0,
-                       command=self._toggle_safety).pack(side="left")
+                       font=(FONT, 8), bd=0, highlightthickness=0, padx=0,
+                       command=self._toggle_safety).pack(side="right")
+
+        self.auto_var = tk.BooleanVar(value=True)
+        tk.Checkbutton(head, text="自动识别", variable=self.auto_var,
+                       bg=C["card"], fg=C["muted"], selectcolor=C["card2"],
+                       activebackground=C["card"], activeforeground=C["text"],
+                       font=(FONT, 8), bd=0, highlightthickness=0, padx=0,
+                       ).pack(side="right", padx=(0, 8))
+
+        self.func_var = tk.StringVar(value="直流电压（V）")
+        crow = tk.Frame(f, bg=C["card"])
+        crow.pack(fill="x")
+        self.func_cb = ttk.Combobox(crow, textvariable=self.func_var, state="readonly",
+                                    values=[f"{n}（{u}）" for _, n, u in FUNCS])
+        self.func_cb.pack(side="left", fill="x", expand=True)
+        self.range_lbl = tk.Label(crow, text="", bg=C["card"], fg=C["accent"], font=(FONT, 8))
+        self.range_lbl.pack(side="right", padx=(6, 0))
 
         # 读数卡
         o2, v = self._card(left)
@@ -339,19 +344,22 @@ class MeterApp:
         self.sub_val = tk.Label(sub, text="—", bg=C["card"], fg=C["accent"], font=(FONT, 12))
         self.sub_val.pack(side="right")
 
+        # 显示位数与置零/清基准同一行
         digs = tk.Frame(v, bg=C["card"])
         digs.pack(fill="x", pady=(4, 0))
         tk.Label(digs, text="显示位数", bg=C["card"], fg=C["muted"], font=(FONT, 9)).pack(side="left")
         self.digits_var = tk.StringVar(value="自动")
-        dcb = ttk.Combobox(digs, textvariable=self.digits_var, width=5, state="readonly",
+        dcb = ttk.Combobox(digs, textvariable=self.digits_var, width=4, state="readonly",
                            values=["自动", "3", "4", "5", "6", "7"])
-        dcb.pack(side="left", padx=6)
+        dcb.pack(side="left", padx=5)
         dcb.bind("<<ComboboxSelected>>", lambda e: self._refresh_display())
 
-        btns = tk.Frame(v, bg=C["card"])
-        btns.pack(fill="x", pady=(4, 0))
-        self._btn(btns, "置零", self.set_base).pack(side="left")
-        self._btn(btns, "清除基准", self.clear_base).pack(side="left", padx=6)
+        b_clear = self._btn(digs, "清除基准", self.clear_base)
+        b_clear.config(padx=7, pady=3)
+        b_clear.pack(side="right")
+        b_zero = self._btn(digs, "置零", self.set_base)
+        b_zero.config(padx=7, pady=3)
+        b_zero.pack(side="right", padx=(0, 5))
 
         # 统计卡
         o3, s = self._card(left, "统计")
