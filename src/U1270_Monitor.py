@@ -22,7 +22,7 @@ except ImportError:  # 以模块方式从仓库根目录运行时
 
 APP_NAME = "安捷伦 / 是德 手持万用表上位机数据采集软件"
 APP_SUB = "U12xx 系列"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.1"
 APP_AUTHOR = "wevachu"
 APP_COOP = "DeepSeek"
 APP_EMAIL = "1107672@qq.com"
@@ -470,6 +470,9 @@ class MeterApp:
         tk.Label(row, text=f"v{APP_VERSION} · 开发者 {APP_AUTHOR} · 协作 {APP_COOP} · {APP_SITE}",
                  bg=C["bg"], fg=C["muted"], font=(FONT, 9), anchor="e").pack(side="right", padx=(8, 0))
         self.status = tk.StringVar(value="就绪")
+        self.lbl_full = tk.Label(row, text="", bg=C["bg"], fg=C["muted"],
+                                 font=(FONT, 8), anchor="w")
+        self.lbl_full.pack(side="left", padx=(0, 10))
         tk.Label(row, textvariable=self.status, bg=C["bg"], fg=C["muted"],
                  font=(FONT, 9), anchor="w").pack(side="left", fill="x", expand=True, padx=(8, 0))
 
@@ -777,6 +780,7 @@ class MeterApp:
         self.lbl_ident.config(text="未连接")
         self.sub_meter.config(text="")
         self.lbl_batt.config(text="")
+        self.lbl_full.config(text="")
         self.sub_meter_val = None
         self.has_sub = False
         self.has_batt = False
@@ -817,7 +821,7 @@ class MeterApp:
                 if sv is not None:
                     self.q.put(("subsample", sv))
 
-            if self.has_batt and n % 15 == 1:
+            if self.has_batt and n % 60 == 1:
                 b = parse_value(self._query(self.ser, "SYST:BATT?"))
                 if b is not None:
                     self.q.put(("batt", b))
@@ -925,8 +929,9 @@ class MeterApp:
                     parts = [x.strip() for x in payload.split(",")]
                     short = " · ".join(parts[1:]) if len(parts) >= 4 else payload
                     if len(parts) >= 4:
-                        short = f"{parts[1]} · {parts[3]}"
+                        short = f"{parts[1]} · {parts[2]} · {parts[3]}"
                     self.lbl_ident.config(text=short)
+                    self.lbl_full.config(text=payload)
                     self.status.set("已连接 " + (parts[1] if len(parts) >= 2 else ""))
                     self.start_acq()
                 elif kind == "sample":
